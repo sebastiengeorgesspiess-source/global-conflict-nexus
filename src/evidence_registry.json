@@ -1,0 +1,58 @@
+{
+  "schema": "nexus-evidence-registry-2.0",
+  "generated": "2026-08-30",
+  "title": "Global Conflict Nexus — Evidence Registry",
+  "principles": [
+    "Observed aggregates are never presented as forecasts.",
+    "The events field is summed; database rows are not counted as events.",
+    "Administrative centroids are not interpreted as exact event locations.",
+    "Reported fatalities are indicative estimates and not definitive mortality counts.",
+    "Population exposure values are never summed across rows."
+  ],
+  "dataset": {
+    "publisher": "Armed Conflict Location & Event Data (ACLED)",
+    "product": "Weekly Admin-1 aggregated data",
+    "source": "https://acleddata.com/conflict-data/download-data-files/aggregated-data",
+    "methodology": "https://acleddata.com/use-access/how-use-acleds-aggregated-data",
+    "codebook": "https://acleddata.com/methodology/acled-codebook",
+    "fatality_method": "https://acleddata.com/methodology/fatalities",
+    "temporal_unit": "Saturday-to-Friday week",
+    "spatial_unit": "country and first-order administrative division (Admin-1)",
+    "classification_unit": "disorder type, event type and sub-event type",
+    "coordinate_meaning": "centroid of the Admin-1 area; not an event location",
+    "events_unit": "sum of discrete events represented by an aggregate row",
+    "fatalities_unit": "sum of estimated reported fatalities represented by an aggregate row",
+    "update_cadence": "provider publishes regional files weekly",
+    "licence": "Use subject to ACLED terms and attribution requirements",
+    "current_artifact": "conflicts.db",
+    "current_artifact_sha256": "e11d7555f35382077e61d4682422a803f524d2da424c47d326105f888d09a2c9",
+    "database_updated": "2026-08-30T08:23:48Z",
+    "coverage": {
+      "first_week": "2019-01-05",
+      "last_week": "2026-08-15",
+      "partial_years": [2019, 2026],
+      "countries_or_territories": 244,
+      "acled_regions": 18,
+      "aggregate_rows": 748298,
+      "reported_events": 2577972,
+      "reported_fatalities": 1476649
+    }
+  },
+  "transformations": [
+    "Source aggregates are stored without spatial interpolation.",
+    "Six authenticated official ACLED regional workbooks are combined; 2,354 bit-identical overlap rows are removed.",
+    "Seven rows for the Cook Islands contain latitude and longitude in reversed source columns; the two coordinate fields are swapped after deterministic range validation.",
+    "Reported events and fatalities are summed over selected source rows.",
+    "Map points combine selected weeks at identical Admin-1 centroids and event types.",
+    "Previous-period comparisons use a directly preceding interval of equal length.",
+    "Fatalities per 100 events is descriptive and does not infer severity, responsibility or causality."
+  ],
+  "known_limitations": [
+    "ACLED is a living dataset and historical records can be revised.",
+    "Reporting intensity and source availability vary across time and geography.",
+    "Reported fatalities are conservative estimates and may be uncertain or revised.",
+    "Admin-1 centroids can be far from the underlying event locations.",
+    "The first and final coverage years are incomplete and must not be compared as full years.",
+    "Aggregated data do not expose event actors, exact locations, source notes or geo-precision."
+  ]
+}

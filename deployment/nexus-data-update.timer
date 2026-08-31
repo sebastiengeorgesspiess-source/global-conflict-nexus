@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly validated Global Conflict Nexus data refresh
+
+[Timer]
+OnCalendar=Wed *-*-* 06:20:00 UTC
+RandomizedDelaySec=20m
+Persistent=true
+Unit=nexus-data-update.service
+
+[Install]
+WantedBy=timers.target

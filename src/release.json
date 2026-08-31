@@ -1,0 +1,11 @@
+{
+  "release": "2.1.0",
+  "released_at": "2026-08-30T08:24:00Z",
+  "title": "Global Conflict Nexus",
+  "author": "Sebastien Spiess",
+  "url": "https://sebastienspiess.ch/nexus/",
+  "doi": null,
+  "classification": "Observed weekly Admin-1 aggregates",
+  "archival_status": "Live versioned release; external DOI archive not yet deposited.",
+  "update_policy": "Authenticated weekly refresh of six official ACLED regional aggregate workbooks, with validation, atomic replacement and rollback."
+}

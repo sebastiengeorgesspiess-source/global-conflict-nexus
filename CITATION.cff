@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software or its visual outputs, cite this release and ACLED as the underlying data source."
+title: "Global Conflict Nexus"
+type: software
+version: 2.1.0
+date-released: 2026-08-30
+authors:
+  - family-names: Spiess
+    given-names: Sebastien
+url: "https://sebastienspiess.ch/nexus/"
+repository-code: "https://sebastienspiess.ch/nexus/methods/"
+abstract: "Scientific web observatory for descriptive exploration of ACLED weekly Admin-1 aggregate conflict data with transparent aggregation, provenance and uncertainty notes."
+keywords:
+  - conflict data
+  - political violence
+  - data visualization
+  - reproducibility
+  - ACLED

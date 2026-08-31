@@ -1,0 +1,25 @@
+[Unit]
+Description=Global Conflict Nexus production WSGI service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/nexus
+Environment=NEXUS_BASE_DIR=/var/www/nexus
+ExecStart=/usr/bin/gunicorn --no-control-socket --workers 2 --threads 4 --timeout 60 --bind 127.0.0.1:5001 nexus_app:app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/www/nexus
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target

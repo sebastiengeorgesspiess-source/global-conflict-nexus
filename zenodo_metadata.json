@@ -1,0 +1,14 @@
+{
+  "title": "Global Conflict Nexus: Scientific Conflict Intelligence Observatory (Version 2.1.0)",
+  "upload_type": "software",
+  "publication_date": "2026-08-30",
+  "version": "2.1.0",
+  "creators": [{"name": "Spiess, Sebastien"}],
+  "description": "Versioned source release of Global Conflict Nexus, a scientific web observatory for descriptive analysis of ACLED weekly Admin-1 aggregate conflict data. The release includes application code, validation programs, update pipeline, methods, evidence metadata, release notes and cryptographic provenance. Licensed ACLED source workbooks and the derived database are not redistributed.",
+  "keywords": ["conflict data", "political violence", "ACLED", "data visualization", "reproducibility", "scientific dashboard"],
+  "related_identifiers": [
+    {"identifier": "https://sebastienspiess.ch/nexus/", "relation": "isSupplementTo", "resource_type": "software"},
+    {"identifier": "https://acleddata.com/conflict-data/download-data-files/aggregated-data", "relation": "isDerivedFrom", "resource_type": "dataset"}
+  ],
+  "access_right": "open"
+}
