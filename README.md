@@ -2,6 +2,9 @@
 
 Global Conflict Nexus is an English-language scientific web observatory for descriptive exploration of ACLED weekly Admin-1 aggregate data. It exposes reported event and fatality totals, temporal comparisons, geographic concentration, filterable exports, evidence metadata, and explicit interpretation limits.
 
+Live application: <https://sebastienspiess.ch/nexus/>  
+Archived release: <https://doi.org/10.5281/zenodo.22176463>
+
 ## Release scope
 
 This archive preserves the application source, methods, evidence registry, validation programs, update pipeline, release metadata, and cryptographic manifests for the production release deployed on 30 August 2026.
@@ -43,4 +46,3 @@ Use the citation in `CITATION.cff`. ACLED must also be cited as the source of th
 ## Live observatory
 
 https://sebastienspiess.ch/nexus/
-

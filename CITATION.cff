@@ -8,7 +8,9 @@ authors:
   - family-names: Spiess
     given-names: Sebastien
 url: "https://sebastienspiess.ch/nexus/"
-repository-code: "https://sebastienspiess.ch/nexus/methods/"
+doi: 10.5281/zenodo.22176463
+repository-code: "https://github.com/sebastiengeorgesspiess-source/global-conflict-nexus"
+license: MIT
 abstract: "Scientific web observatory for descriptive exploration of ACLED weekly Admin-1 aggregate conflict data with transparent aggregation, provenance and uncertainty notes."
 keywords:
   - conflict data
