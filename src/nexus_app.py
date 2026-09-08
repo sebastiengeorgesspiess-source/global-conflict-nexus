@@ -291,6 +291,8 @@ def status():
         "status": "online",
         "classification": "observed weekly Admin-1 aggregates",
         "source": "ACLED aggregated data",
+        # Backwards-compatible field consumed by the observatory portal.
+        "records": stats["aggregate_rows"],
         "database_updated": datetime.fromtimestamp(DB_PATH.stat().st_mtime, timezone.utc).isoformat(),
         "database_sha256": sha256(DB_PATH),
         **stats,

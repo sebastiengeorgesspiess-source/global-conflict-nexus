@@ -11,7 +11,7 @@
   <meta property="og:title" content="Global Conflict Nexus | Observed Conflict Intelligence">
   <meta property="og:description" content="Explore reported political violence and demonstrations with transparent aggregation, uncertainty notes and reproducible evidence.">
   <meta property="og:url" content="https://sebastienspiess.ch/nexus/">
-  <link rel="stylesheet" href="/assets/observatory-shell.css?v=20260828-2">
+  <link rel="stylesheet" href="/assets/observatory-shell-v2.css?v=20260831-1">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root{--lime:#a3e635;--mint:#55e6b1;--ink:#080c09;--panel:rgba(11,16,13,.94);--panel2:rgba(17,24,20,.92);--line:rgba(137,188,158,.18);--muted:#93a39a;--text:#eef5f0;--danger:#ff6b5f;--amber:#f6c453;--blue:#61a8ff;--ribbon:48px;--trust:36px}
@@ -32,8 +32,14 @@
     @media(max-width:960px){body{overflow:auto}.app{position:relative;inset:auto;min-height:calc(100vh - var(--nexus-top,84px));display:grid;grid-template-rows:56vh auto;background:#080c09}.map{position:relative;inset:auto;grid-row:1}.panel{position:relative;inset:auto!important;width:auto!important;max-height:none!important;box-shadow:none}.control-panel{grid-row:2;border-left:0;border-right:0}.analysis-panel{grid-row:3;border-left:0;border-right:0}.map-key{position:absolute;left:10px;bottom:10px}.kpis{grid-template-columns:repeat(4,1fr)}.kpi-value{font-size:18px}}
     @media(max-width:620px){.app{grid-template-rows:48vh auto}.kpis{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.ss-ribbon .ss-id span{display:none}.panel-head{padding:13px 14px}.filters,.legend,.analysis-inner{padding-left:13px;padding-right:13px}}
   </style>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Global Conflict Nexus","url":"https://sebastienspiess.ch/nexus/","applicationCategory":"DataVisualizationApplication","operatingSystem":"Web","isAccessibleForFree":true,"author":{"@type":"Person","name":"Sebastien Spiess"}}</script>
-</head>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Global Conflict Nexus","url":"https://sebastienspiess.ch/nexus/","applicationCategory":"DataVisualizationApplication","operatingSystem":"Web","isAccessibleForFree":true,"author":{"@type":"Person","name":"Sebastien Spiess"}}</script><!-- SEO-ENHANCED:START -->
+<meta name="author" content="Sebastien Spiess">
+<meta name="keywords" content="global conflict data, ACLED dashboard, conflict event analysis, reported fatalities">
+<meta name="theme-color" content="#030705">
+<link rel="alternate" hreflang="en" href="https://sebastienspiess.ch/nexus/">
+<link rel="alternate" hreflang="x-default" href="https://sebastienspiess.ch/nexus/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://sebastienspiess.ch/#person","name":"Sebastien Spiess","url":"https://sebastienspiess.ch/","homeLocation":{"@type":"Country","name":"Switzerland"},"knowsAbout":["Scientific data visualisation","Global risk observatories","Open evidence"]},{"@type":"Dataset","@id":"https://sebastienspiess.ch/nexus/#research-output","name":"Global Conflict Nexus","description":"Interactive analysis of observed conflict events, reported fatalities, temporal patterns and geographic concentration.","url":"https://sebastienspiess.ch/nexus/","inLanguage":"en","author":{"@id":"https://sebastienspiess.ch/#person"},"isAccessibleForFree":true,"keywords":"global conflict data, ACLED dashboard, conflict event analysis, reported fatalities","creator":{"@id":"https://sebastienspiess.ch/#person"},"includedInDataCatalog":{"@type":"DataCatalog","name":"Sebastien Spiess Scientific Data Observatories","url":"https://sebastienspiess.ch/research/"}},{"@type":"BreadcrumbList","@id":"https://sebastienspiess.ch/nexus/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Scientific Data Observatories","item":"https://sebastienspiess.ch/"},{"@type":"ListItem","position":2,"name":"Global Conflict Nexus","item":"https://sebastienspiess.ch/nexus/"}]}]}</script>
+<!-- SEO-ENHANCED:END --><link rel="stylesheet" href="/assets/platform-v4.css?v=20260831-2"><link rel="stylesheet" href="/assets/global-nav-v1.css?v=20260903-3"><link rel="stylesheet" href="/assets/dashboard-layout-v1.css"></head>
 <body data-observatory="nexus">
   <div class="ss-ribbon"><div class="ss-id"><b>SEBASTIEN SPIESS</b><span>DATA OBSERVATORIES</span></div><nav class="ss-links"><a href="/">Index</a><a href="/monitor/">OSINT</a><a href="/nexus/" aria-current="page">Nexus</a><a href="/hfo/">Futures</a><a href="/climate/">Climate</a><a href="/health/">Health</a></nav><div class="ss-pagecode">SYS/02</div></div>
   <main class="app" id="app">
@@ -41,7 +47,7 @@
     <div class="error-banner" id="errorBanner" role="alert"></div>
 
     <aside class="panel control-panel" aria-label="Conflict data filters">
-      <header class="panel-head"><div class="eyebrow">Observed evidence / ACLED</div><h1>Global Conflict Nexus</h1><div class="subtitle">Weekly political violence and demonstration aggregates. Explore change, concentration and reported human impact without implying causality.</div><div class="status-line"><span class="pulse" id="liveState">DATA ONLINE</span><span id="coverageText">loading…</span></div></header>
+      <header class="panel-head"><div class="eyebrow">Observed evidence / ACLED</div><h1>Global Conflict Nexus</h1><div class="subtitle"><b>How is conflict evolving?</b> Historical political-violence and demonstration records: change, concentration and reported human impact without causal inference. Current hazards remain in the <a href="/monitor/" style="color:var(--mint)">Disaster Monitor →</a></div><div class="status-line"><span class="pulse" id="liveState">DATA ONLINE</span><span id="coverageText">loading…</span></div></header>
       <section class="filters">
         <div class="field"><label for="region">Region <span>01</span></label><select id="region"><option value="">All regions</option></select></div>
         <div class="field"><label for="country">Country / territory <span>02</span></label><select id="country"><option value="">All countries</option></select></div>
@@ -59,7 +65,7 @@
     </aside>
 
     <aside class="panel analysis-panel loading" id="analysisPanel" aria-label="Conflict evidence analysis">
-      <header class="panel-head"><div class="eyebrow">Analytical readout</div><h1 id="selectionTitle">Europe / 2022</h1><div class="subtitle" id="selectionSubtitle">Directly preceding equal-length period used for comparison.</div></header>
+      <header class="panel-head"><div class="eyebrow">Analytical readout</div><h2 id="selectionTitle">Europe / 2022</h2><div class="subtitle" id="selectionSubtitle">Directly preceding equal-length period used for comparison.</div></header>
       <div class="analysis-inner">
         <div class="kpis">
           <div class="kpi"><div class="kpi-label">Reported events</div><div class="kpi-value" id="eventsKpi">—</div><div class="kpi-delta" id="eventsDelta">—</div></div>
@@ -104,5 +110,9 @@
   })();
   </script>
   <script src="/assets/observatory-trust.js"></script>
+<script src="/assets/global-nav-v1.js?v=20260907-fluid1"></script><script src="/assets/dashboard-layout-v1.js"></script><link rel="stylesheet" href="/assets/interface-readability-v1.css?v=20260907-1">
 </body>
 </html>
+
+
+
