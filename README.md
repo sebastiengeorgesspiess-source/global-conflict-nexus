@@ -1,4 +1,11 @@
-# Global Conflict Nexus 2.1.0
+# Global Conflict Nexus
+
+## Live correction record — 9 September 2026
+
+The live observatory runs **2.2.0**. See [CHANGELOG.md](CHANGELOG.md#220--2026-09-09-live-deployment) for matched-week comparisons, consistent evidence metadata, dated chart gaps, filter-response handling, import review gates and the quarantine of 151 conflicting source groups (302 rows). Source-level reconciliation remains open; quarantined rows are retained, not deleted.
+
+This update is **documentation only**: it does not synchronize the application source tree with live 2.2.0. The [8 September source snapshot](SOURCE-SNAPSHOT-20260908.md) and its manifest describe the earlier selected-source synchronization. The DOI, citation and historical figures below describe archived 2.1.0, not the current live artifact.
+
 
 Global Conflict Nexus is an English-language scientific web observatory for descriptive exploration of ACLED weekly Admin-1 aggregate data. It exposes reported event and fatality totals, temporal comparisons, geographic concentration, filterable exports, evidence metadata, and explicit interpretation limits.
 
