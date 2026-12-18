@@ -90,7 +90,7 @@
     let options=null,mapRows=[],series=[],typeRows=[],mapMetric='reported_events',chartMetric='reported_events';
     function syncTop(){const ribbon=document.querySelector('.ss-ribbon'),trust=document.querySelector('.ss-trustbar');const h=(ribbon?.getBoundingClientRect().height||48)+(trust?.getBoundingClientRect().height||0);document.documentElement.style.setProperty('--nexus-top',`${Math.ceil(h)}px`);setTimeout(()=>map.invalidateSize(),50)}
     const map=L.map('map',{zoomControl:false,preferCanvas:true}).setView([48,18],4);L.control.zoom({position:'bottomleft'}).addTo(map);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_2ba0_1_f2a1b99bab18bf91f341def1',{maxZoom:18,subdomains:'abcd',attribution:'&copy; OpenStreetMap, &copy; CARTO'}).addTo(map);
+    window.observatoryTiles?.dark && L.tileLayer(window.observatoryTiles?.dark,{maxZoom:18,subdomains:'abcd',attribution:'&copy; OpenStreetMap, &copy; CARTO'}).addTo(map);
     const markers=L.layerGroup().addTo(map);
     function params(){const p=new URLSearchParams();[['region','region'],['country','country'],['year','year'],['disorder','disorder_type'],['eventType','event_type'],['subEvent','sub_event_type']].forEach(([id,key])=>{if($(id).value)p.set(key,$(id).value)});return p}
     function syncUrl(p){const url=new URL(location.href);url.search='';p.forEach((v,k)=>url.searchParams.set(k,v));history.replaceState(null,'',url);$('csvLink').href='/nexus/api/export.csv?'+p;$('jsonLink').href='/nexus/api/export.json?'+p}
@@ -113,6 +113,3 @@
 <script src="/assets/global-nav-v1.js?v=20260907-fluid1"></script><script src="/assets/dashboard-layout-v1.js"></script><link rel="stylesheet" href="/assets/interface-readability-v1.css?v=20260907-1">
 </body>
 </html>
-
-
-

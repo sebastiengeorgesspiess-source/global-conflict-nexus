@@ -1,8 +1,28 @@
 # Global Conflict Nexus
 
+## Which dates are being compared?
+
+In this source snapshot, a seven-day selection beginning on 1 March 2024 is compared with 23–29 February. A change from zero has no percentage denominator. The later live matched-week workflow is described separately in the changelog.
+
+[Open the related dashboard or methods page](https://sebastienspiess.ch/nexus/methods/)
+
+### Local check · 18 December 2026
+
+From the repository root, use Flask to check inclusive windows, leap day, year boundaries and undefined percentage changes without a conflict database.
+
+~~~sh
+python tests/test_periods.py
+~~~
+
+### Background map
+
+The source copy starts without a background tile layer. To enable one, configure **window.observatoryTiles.dark** with an authorised dark tile URL template before the map script runs. Keep provider credentials on the server and check the required attribution when changing providers.
+
+Earlier release manifests and citations refer to their dated snapshots. The local check covers the source in this branch.
+
 ## Live correction record — 9 September 2026
 
-The live observatory runs **2.2.0**. See [CHANGELOG.md](CHANGELOG.md#220--2026-09-09-live-deployment) for matched-week comparisons, consistent evidence metadata, dated chart gaps, filter-response handling, import review gates and the quarantine of 151 conflicting source groups (302 rows). Source-level reconciliation remains open; quarantined rows are retained, not deleted.
+The September deployment introduced **2.2.0**. See [CHANGELOG.md](CHANGELOG.md#220--2026-09-09-live-deployment) for matched-week comparisons, consistent evidence metadata, dated chart gaps, filter-response handling, import review gates and the quarantine of 151 conflicting source groups (302 rows). Source-level reconciliation remains open; quarantined rows are retained, not deleted.
 
 This update is **documentation only**: it does not synchronize the application source tree with live 2.2.0. The [8 September source snapshot](SOURCE-SNAPSHOT-20260908.md) and its manifest describe the earlier selected-source synchronization. The DOI, citation and historical figures below describe archived 2.1.0, not the current live artifact.
 
