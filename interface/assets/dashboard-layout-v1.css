@@ -1,0 +1,28 @@
+/* Dashboard layout repair, 2026-09-06. Scoped to Monitor and Nexus. */
+body:is([data-observatory="osint"],[data-observatory="nexus"]) .ss-project-details {
+  max-height:var(--context-room,50dvh); overflow:auto; overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+body[data-observatory="osint"] #sourceBar { max-height:24dvh; overflow:auto; }
+body[data-observatory="osint"] :is(#hud,#inspector) {
+  max-height:calc(100dvh - var(--monitor-ribbon-height,200px) - var(--source-room,160px) - 28px);
+  overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
+}
+body[data-observatory="osint"] .leaflet-bottom.leaflet-left {
+  left:400px; bottom:auto; top:calc(var(--monitor-ribbon-height,200px) + 14px);
+}
+body[data-observatory="nexus"] .leaflet-bottom.leaflet-left { left:352px; bottom:auto; top:14px; }
+body:is([data-observatory="osint"],[data-observatory="nexus"]) .leaflet-control-zoom a { width:44px; height:44px; line-height:44px; }
+body[data-observatory="nexus"] .map-key { flex-wrap:wrap; max-width:calc(100% - 370px); }
+@media(max-width:960px) {
+  body[data-observatory="nexus"] .leaflet-bottom.leaflet-left { left:10px; top:10px; }
+  body[data-observatory="nexus"] .map-key { top:calc(56vh - 70px); bottom:auto; max-width:calc(100% - 20px); }
+}
+@media(max-width:850px) {
+  body[data-observatory="osint"] { overflow:auto; }
+  body[data-observatory="osint"] #map { height:55dvh; width:100%; }
+  body[data-observatory="osint"] #hud { position:relative; top:auto; left:auto; width:auto; max-height:none; margin:14px; }
+  body[data-observatory="osint"] #sourceBar { position:relative; inset:auto; margin:14px; grid-template-columns:repeat(2,minmax(0,1fr))!important; max-height:none; }
+  body[data-observatory="osint"] #inspector { position:fixed; top:auto; bottom:12px; max-height:65dvh; z-index:21000; }
+  body[data-observatory="osint"] .leaflet-bottom.leaflet-left { left:10px; top:10px; }
+}

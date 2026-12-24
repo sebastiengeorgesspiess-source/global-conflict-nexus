@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24 · Browser interface
+
+Group nearby areas at each zoom level and compare the last four reported weeks with the preceding four. See [the integration notes](interface/README.md) for the required data and a manual check. Earlier release files remain in place.
+
 ## 2.2.0 — 2026-09-09 (live deployment)
 
 ### Method and data handling
@@ -43,4 +47,3 @@ Live verification: [Nexus](https://sebastienspiess.ch/nexus/), [current evidence
 - Added authenticated weekly update discovery, integrity validation, atomic replacement and rollback.
 - Added deterministic handling and reporting of exact regional overlap rows and reversed Cook Islands centroid fields.
 - Migrated production serving from the Flask development server to a hardened Gunicorn service.
-

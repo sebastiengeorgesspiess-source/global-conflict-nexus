@@ -1,0 +1,30 @@
+body[data-observatory=nexus] main#app.app {--gap:clamp(10px,1vw,20px);gap:var(--gap)!important}
+@media(min-height:601px) and (min-width:1451px){
+body[data-observatory=nexus] main#app.app{grid-template-columns:clamp(310px,22vw,424px) minmax(0,1fr) clamp(380px,26vw,510px)!important}
+}
+#app.app .panel{scrollbar-width:thin;scrollbar-color:#527184 #0d1b25;min-width:0!important;overflow-wrap:anywhere}
+#app.app .panel :is(.subtitle,.accuracy,.legend-list,.legend-row,.rank-list,.empty,.module p,.rank-name,.linkrow,.panel-head .status-line,.legend-item){font-size:clamp(14px,.86vw,17px)!important;line-height:1.52!important;color:#cedde5}
+#app.app .panel :is(.eyebrow,.field label,.kpi-label,.kpi-delta,.chart-note,.section-title,.module-title,.metric-toggle button,.btn,.linkrow a,.status-line,.rank-row){font-size:clamp(12.5px,.78vw,15px)!important;line-height:1.4!important;letter-spacing:.025em!important;white-space:normal}
+#app.app .panel :is(.kpi-label,.chart-note,.field label){color:#bbd0da!important}
+#app.app .panel :is(h1,h2){font-size:clamp(22px,1.42vw,29px)!important;line-height:1.16!important}
+#app.app .panel .kpi-value{font-size:clamp(23px,1.5vw,31px)!important;line-height:1.14!important;color:#edf8ff}
+#app.app .panel .kpi{min-width:0;padding:clamp(10px,.75vw,15px)}
+#app.app .panel .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#app.app .panel .split{grid-template-columns:1fr!important;gap:0!important}
+#app.app .panel select{font-size:16px!important;min-height:44px;min-width:0;max-width:100%;padding-inline:10px}
+#app.app .panel .actions{display:flex;flex-wrap:wrap;gap:8px}
+#app.app .panel .actions button{flex:1 1 122px;min-height:45px;height:auto;padding:8px}
+#app.app .panel :is(.module-head,.metric-toggle,.status-line,.linkrow,.chart-note){flex-wrap:wrap;gap:7px}
+#app.app .panel .metric-toggle button{min-height:38px}
+#app.app .panel .chart{height:148px}
+@media(max-width:370px){#app.app .panel .kpis{grid-template-columns:1fr!important}}
+
+#app.app .map{background:#0a1b29!important}
+#app.app .panel :is(.kpi-value,.kpi-label){opacity:1}
+#app.app .legend-list>*,#app.app .rank-list>*{font-size:14px!important}
+#app .country-tag{background:none;border:0;box-shadow:none;text-shadow:0 1px 3px #00101d,0 0 5px #071321;color:#dbeaf6;font:600 13px system-ui;pointer-events:none}
+#app .country-tag:before{display:none}
+@media(min-height:601px) and (min-width:1001px) and (max-width:1450px){body[data-observatory=nexus] main#app.app{grid-template-columns:clamp(312px,26vw,360px) minmax(0,1fr)!important}#app .analysis-panel{grid-column:1/-1!important;grid-row:3!important;max-height:none!important}#app .analysis-panel .kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+#app.app .map-key button{font-size:13px!important;line-height:1.4!important;min-height:42px;white-space:normal!important}
+#app.app .map-key button:not(.active){color:#bed4de!important}
+#app.app .map-key{height:auto!important;flex-wrap:wrap!important}

@@ -1,0 +1,29 @@
+
+#app.app .nx-bundle{display:grid;place-items:center;border-radius:50%;border:2px solid #a3fae3!important;background:radial-gradient(circle at 36% 30%,#235867,#0a2034 74%)!important;box-shadow:0 0 0 2px #07141edb,0 2px 10px #0008;color:white;font:700 14px/1.1 system-ui;text-align:center}
+#app.app .nx-bundle:focus-visible,#app.app .nx-bundle:hover{outline:3px solid #ffc779;outline-offset:2px}
+#app.app .leaflet-popup-content-wrapper,#app.app .leaflet-popup-tip,#app.app .leaflet-tooltip{color:#f4fbff!important;background:#081c2c!important;border:1px solid #79a7b9;font:15px/1.5 system-ui}
+#app.app .leaflet-popup-content{color:#eef8ff!important;line-height:1.5;overflow-wrap:anywhere;margin:16px 19px 16px 14px}
+#app.app .leaflet-popup-close-button{color:white;background:#061622;z-index:2}
+#app.app .nx-pop button{width:100%;margin:10px 0;padding:8px;color:#0b1726;background:#9af0d9;min-height:42px;font:bold 14px system-ui;cursor:pointer;border:0;border-radius:5px}
+#app.app .nx-pop summary{padding:10px 0;color:#e1f1ff;cursor:pointer;border-top:1px solid #486679}
+#app.app .nx-pop strong{display:block;padding-right:10px}
+#app.app .nx-pop details div{color:#b9d6e6}
+#app.app .nx-explain{display:block!important;white-space:normal!important;flex-basis:100%;color:#aaf2df!important;font-size:14px;line-height:1.45}
+#app.app .nx-recent{display:block;margin:10px 0 16px;background:linear-gradient(150deg,#102838,#081720);color:#e6f4fb;border:1px solid #3c5c6e;padding:12px;border-radius:8px;font:14px/1.45 system-ui;white-space:normal}
+#app.app .nx-slope,#app.app .nx-dates{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+#app.app .nx-slope strong{font:500 26px Georgia,serif}
+#app.app .nx-spark{height:42px;display:flex;gap:4px;align-items:end;flex:1;min-width:98px;max-width:160px;border-bottom:1px solid #5e7488}
+#app.app .nx-spark i{width:11%;border-radius:2px 2px 0 0}
+#app.app .nx-spark i:nth-child(5){margin-left:5%}
+#app.app .nx-dates span{font-size:13px;color:#c6dded}
+#app.app .nx-dates b{display:block;color:#9deedb;font:600 18px/1.5 Consolas,monospace}
+#app.app .nx-recent small{display:block;font:13px/1.46 system-ui;letter-spacing:0;text-transform:none;color:#bed1e0}
+#app.app .panel .muted,#app.app .panel .small,#app.app #selectionSubtitle{color:#d1e1ed!important}
+#app.app .map .leaflet-tile-pane{filter:brightness(1.27) contrast(.9)}
+
+#app.app .nx-bundle{min-height:0!important;min-width:0!important;padding:0!important;box-sizing:border-box}
+#app.app .leaflet-tooltip.country-tag{font:600 13px system-ui;color:#cee3ee!important;background:#0d2639ba!important;border:none!important;box-shadow:none!important;padding:2px 5px}
+
+#app.app .nx-pop strong{padding-right:32px!important;overflow-wrap:anywhere}
+#app.app .leaflet-popup-content-wrapper .leaflet-popup-content{margin-top:26px!important}
+#app.app .nx-pop details summary{font-size:15px}

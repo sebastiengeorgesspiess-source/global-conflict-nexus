@@ -1,0 +1,380 @@
+{% set german = request.args.get('read',request.args.get('lang','en')) == 'de' %}
+<!doctype html>
+<html data-orbit="map" lang="{{ 'de' if german else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{% if german %}Konflikte nach Region und Zeitraum | Global Conflict Nexus{% else %}Global Conflict Nexus | Observed Conflict Intelligence{% endif %}</title>
+  <meta name="description" content="{% if german %}Erkunden Sie politische Gewalt und Demonstrationen nach Region und Woche. Vergleichen Sie gemeldete Ereignisse und Todesfälle anhand der Daten von ACLED.{% else %}Scientific exploration of observed ACLED weekly Admin-1 conflict aggregates, reported fatalities, temporal change and geographic concentration.{% endif %}">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <link rel="canonical" href="https://sebastienspiess.ch/nexus/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% if german %}Konflikte nach Region und Zeitraum | Global Conflict Nexus{% else %}Global Conflict Nexus | Observed Conflict Intelligence{% endif %}">
+  <meta property="og:description" content="Explore reported political violence and demonstrations with transparent aggregation, uncertainty notes and reproducible evidence.">
+  <meta property="og:url" content="https://sebastienspiess.ch/nexus/">
+  <link rel="stylesheet" href="/assets/observatory-shell-v2.css?v=20260831-1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root{--lime:#a3e635;--mint:#55e6b1;--ink:#080c09;--panel:rgba(11,16,13,.94);--panel2:rgba(17,24,20,.92);--line:rgba(137,188,158,.18);--muted:#93a39a;--text:#eef5f0;--danger:#ff6b5f;--amber:#f6c453;--blue:#61a8ff;--ribbon:48px;--trust:36px}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--ink);color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif}body{overflow:hidden}
+    button,select,input,a{font:inherit}.app{position:fixed;inset:var(--nexus-top,84px) 0 0;overflow:hidden}.map{position:absolute;inset:0;background:#0b100d}.leaflet-container{background:#0b100d}.leaflet-control-attribution{background:rgba(5,9,7,.8)!important;color:#8fa096!important}.leaflet-control-attribution a{color:#b6c9bd!important}
+    .panel{position:absolute;z-index:700;background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.48);backdrop-filter:blur(18px)}
+    .control-panel{left:18px;top:18px;width:316px;max-height:calc(100% - 36px);overflow:auto;border-top:2px solid var(--lime)}
+    .analysis-panel{right:18px;top:18px;width:min(430px,calc(100vw - 382px));max-height:calc(100% - 36px);overflow:auto;border-top:2px solid var(--mint)}
+    .panel-head{padding:16px 17px 13px;border-bottom:1px solid var(--line)}.eyebrow{font:600 10px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mint)}h1{font:650 19px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;margin:7px 0 5px;color:#fff}.subtitle{color:var(--muted);font-size:11px;line-height:1.45}.status-line{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font:600 10px ui-monospace,monospace;color:#a9b8b0}.pulse{display:inline-flex;align-items:center;gap:6px;color:var(--lime)}.pulse:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 14px var(--lime)}
+    .filters{padding:12px 16px 16px}.field{margin:0 0 10px}.field label{display:flex;justify-content:space-between;margin:0 0 5px;color:#a9b8b0;font:600 9px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.field select,.field input{width:100%;height:35px;border:1px solid var(--line);border-radius:3px;background:#0c1210;color:#edf4ef;padding:0 9px;outline:0}.field select:focus,.field input:focus{border-color:var(--mint);box-shadow:0 0 0 2px rgba(85,230,177,.1)}.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:4px}.btn{height:34px;border:1px solid var(--line);background:#101814;color:#dce8e1;border-radius:3px;cursor:pointer;padding:0 11px;font:600 10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}.btn:hover,.btn:focus-visible{border-color:var(--mint);color:#fff}.btn.primary{background:rgba(163,230,53,.12);border-color:rgba(163,230,53,.45);color:var(--lime)}
+    .accuracy{padding:11px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(163,230,53,.035);font-size:10px;line-height:1.5;color:#b4c1ba}.accuracy b{color:var(--lime)}
+    .legend{padding:13px 16px 16px}.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;color:#c7d4cd;font:650 10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.legend-list{display:grid;gap:5px}.legend-row{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:8px;color:#cdd9d2;font-size:10px}.dot{width:8px;height:8px;border-radius:50%}.legend-row strong{font:600 10px ui-monospace,monospace;color:#f0f5f2}.linkrow{display:flex;flex-wrap:wrap;gap:7px;padding:12px 16px 16px;border-top:1px solid var(--line)}.linkrow a{color:#9fd7bd;text-decoration:none;font:600 9px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid rgba(159,215,189,.3);padding-bottom:2px}
+    .analysis-inner{padding:15px}.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.kpi{min-height:84px;padding:12px;border:1px solid var(--line);background:rgba(8,13,10,.7)}.kpi-label{color:#8fa096;font:600 9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.kpi-value{margin-top:8px;color:#fff;font:650 22px/1 ui-monospace,monospace}.kpi-delta{margin-top:8px;color:#9ead9f;font:600 9px ui-monospace,monospace}.up{color:var(--danger)}.down{color:var(--mint)}
+    .module{margin-top:10px;border:1px solid var(--line);background:rgba(8,13,10,.66);padding:12px}.module-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.module-title{font:650 10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#dce8e1}.metric-toggle{display:flex;border:1px solid var(--line)}.metric-toggle button{border:0;background:transparent;color:#82938a;padding:5px 7px;font:600 8px ui-monospace,monospace;text-transform:uppercase;cursor:pointer}.metric-toggle button.active{background:rgba(85,230,177,.13);color:var(--mint)}
+    .chart{height:116px;position:relative}.chart svg{width:100%;height:100%;overflow:visible}.chart-note{display:flex;justify-content:space-between;color:#76877e;font:8px ui-monospace,monospace;margin-top:4px}.rank-list{display:grid;gap:5px}.rank{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(137,188,158,.1)}.rank:last-child{border:0}.rank-no{color:#687a70;font:9px ui-monospace,monospace}.rank-name{min-width:0}.rank-name b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#dde8e2}.rank-name span{font-size:8px;color:#778a80}.rank-val{text-align:right;font:650 10px ui-monospace,monospace;color:var(--lime)}
+    .map-key{position:absolute;z-index:650;left:352px;bottom:18px;display:flex;gap:4px;padding:5px;background:rgba(8,13,10,.88);border:1px solid var(--line)}.map-key button{border:0;background:transparent;color:#82938a;padding:6px 8px;cursor:pointer;font:600 8px ui-monospace,monospace;text-transform:uppercase}.map-key button.active{color:#0b100d;background:var(--lime)}
+    .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0c1410;color:#dfe9e3}.leaflet-popup-content-wrapper{border:1px solid rgba(85,230,177,.35);border-radius:2px}.popup-title{font:650 11px ui-monospace,monospace;text-transform:uppercase;color:var(--mint);margin-bottom:6px}.popup-grid{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font-size:10px}.popup-grid b{color:#fff}.empty{padding:18px;color:#8fa096;font-size:11px;text-align:center}.loading .kpi-value{opacity:.35}.error-banner{display:none;position:absolute;z-index:900;left:50%;top:16px;transform:translateX(-50%);background:#2a1311;border:1px solid #7f342d;color:#ffd5d0;padding:9px 14px;font-size:11px}.error-banner.show{display:block}
+    @media(max-width:960px){body{overflow:auto}.app{position:relative;inset:auto;min-height:calc(100vh - var(--nexus-top,84px));display:grid;grid-template-rows:56vh auto;background:#080c09}.map{position:relative;inset:auto;grid-row:1}.panel{position:relative;inset:auto!important;width:auto!important;max-height:none!important;box-shadow:none}.control-panel{grid-row:2;border-left:0;border-right:0}.analysis-panel{grid-row:3;border-left:0;border-right:0}.map-key{position:absolute;left:10px;bottom:10px}.kpis{grid-template-columns:repeat(4,1fr)}.kpi-value{font-size:18px}}
+    @media(max-width:620px){.app{grid-template-rows:48vh auto}.kpis{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.ss-ribbon .ss-id span{display:none}.panel-head{padding:13px 14px}.filters,.legend,.analysis-inner{padding-left:13px;padding-right:13px}}
+  </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Global Conflict Nexus","url":"https://sebastienspiess.ch/nexus/","applicationCategory":"DataVisualizationApplication","operatingSystem":"Web","isAccessibleForFree":true,"author":{"@type":"Person","name":"Sebastien Spiess"}}</script><!-- SEO-ENHANCED:START -->
+<meta name="author" content="Sebastien Spiess">
+<meta name="keywords" content="global conflict data, ACLED dashboard, conflict event analysis, reported fatalities">
+<meta name="theme-color" content="#030705">
+<link rel="alternate" hreflang="en" href="https://sebastienspiess.ch/nexus/">
+<link rel="alternate" hreflang="x-default" href="https://sebastienspiess.ch/nexus/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://sebastienspiess.ch/#person","name":"Sebastien Spiess","url":"https://sebastienspiess.ch/","homeLocation":{"@type":"Country","name":"Switzerland"},"knowsAbout":["Scientific data visualisation","Global risk observatories","Open evidence"]},{"@type":"Dataset","@id":"https://sebastienspiess.ch/nexus/#research-output","name":"Global Conflict Nexus","description":"Interactive analysis of observed conflict events, reported fatalities, temporal patterns and geographic concentration.","url":"https://sebastienspiess.ch/nexus/","inLanguage":"en","author":{"@id":"https://sebastienspiess.ch/#person"},"isAccessibleForFree":true,"keywords":"global conflict data, ACLED dashboard, conflict event analysis, reported fatalities","creator":{"@id":"https://sebastienspiess.ch/#person"},"includedInDataCatalog":{"@type":"DataCatalog","name":"Sebastien Spiess Scientific Data Observatories","url":"https://sebastienspiess.ch/research/"},"license":{"@type":"CreativeWork","name":"nexus: source-specific data reuse terms, version 2026-10-27","url":"https://sebastienspiess.ch/data-licenses/2026-10-27/#nexus"}},{"@type":"BreadcrumbList","@id":"https://sebastienspiess.ch/nexus/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Scientific Data Observatories","item":"https://sebastienspiess.ch/"},{"@type":"ListItem","position":2,"name":"Global Conflict Nexus","item":"https://sebastienspiess.ch/nexus/"}]}]}</script>
+<!-- SEO-ENHANCED:END --><link rel="stylesheet" href="/assets/platform-v4.css?v=20260831-2"><link rel="stylesheet" href="/assets/global-nav-v1.css?v=mobile-20261016-3"><link rel="stylesheet" href="/assets/dashboard-layout-v1.css"><style>.dataset-reuse-note a,.dataset-reuse-note a:visited{color:#82e0ce;text-decoration:underline;text-underline-offset:.2em}.dataset-reuse-note a:focus-visible{outline:2px solid #fff;outline-offset:4px}</style>
+
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="stylesheet" href="/assets/orbit-pages-00e06170eaad.css"><link rel="stylesheet" href="/assets/orbit-access-0efd4e3335609f.css"><link rel="stylesheet" href="/assets/nexus-reading-dc10d6ca9b0d.css"><style>#nx-bar{display:none;scroll-margin-top:85px}#app .nx-categories{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;background:#0b1c2b;padding:13px 18px;font:14px/1.4 system-ui;color:#d2e4ef}#app .nx-categories i{width:10px;height:10px;display:inline-block;border-radius:100%;margin-right:7px}#app.app .map-key button.active,#nx-filter{background:#a2f2dc!important;color:#071f2e!important;border:0;font:600 15px system-ui;letter-spacing:0;text-transform:none}#app.app .map-key button{border-radius:5px;font:600 15px system-ui!important;letter-spacing:0!important;text-transform:none!important;flex:1}#app.app .map-key{background:#0d1c2b!important;align-items:center;justify-content:center;color:#c7dbe9}#app .nx-record{padding-top:7px;margin-top:6px;border-top:1px solid #587581;font-size:14px;line-height:1.5}#app .leaflet-tooltip:not(.country-tag){background:#071827;color:white;border:1px solid #73c4ca;font:600 14px system-ui}#app .country-tag{font:600 14px system-ui;text-shadow:0 0 5px #03121f,0 1px 2px black;color:white}#app .leaflet-control-zoom a{background:#0b2034;color:#d4f8ff;border-color:#457080;width:38px;height:38px;line-height:38px}#app .leaflet-control-zoom a:hover{background:#174560}#app .panel.control-panel .subtitle{font-size:14px!important}
+@media(max-width:1000px),(max-height:600px){ #nx-bar{display:flex;flex-wrap:wrap;align-items:center;color:#e3f3f9;margin:8px auto 12px;width:calc(100% - 26px);gap:12px;font:14px/1.5 system-ui}#nx-filter{min-height:45px;padding:0 15px;border-radius:6px}#nx-summary{flex:1;text-align:right}#nx-controls[hidden]{display:none!important}#nx-controls:not([hidden]){display:grid!important;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;background:#0d1e30;padding:14px;border:1px solid #365168}#nx-controls .split{display:contents}#nx-controls label{font-size:13px;color:#c9dfe9}#nx-controls .field{margin:0;min-width:0}#nx-controls select{font-size:16px;min-height:46px;width:100%}#nx-controls .actions{grid-column:1/-1}#nx-controls button{min-height:44px;font-size:14px;white-space:normal;padding:6px}#app .nx-categories{grid-row:3;gap:7px 14px;font-size:13px}#app .nx-categories b{flex-basis:100%}body[data-observatory=nexus] main#app.app{grid-template-rows:clamp(310px,54svh,530px) auto auto auto auto!important}body[data-observatory=nexus] main#app .analysis-panel{grid-row:4!important}body[data-observatory=nexus] main#app .control-panel{grid-row:5!important}#app.app .map-key span{flex-basis:100%;text-align:center}}</style><link rel="stylesheet" href="/assets/nexus-groups-46b64082a713.css"><script src="/assets/nexus-groups-2e62070e870d.js"></script></head>
+{% if german %}<body data-observatory="nexus">
+  <div class="ss-ribbon"><div class="ss-id"><b>SEBASTIEN SPIESS</b><span>DATA OBSERVATORIES</span></div><nav class="ss-links"><a href="/de/">Startseite</a><a href="/monitor/?lang=de">OSINT</a><a href="/nexus/?read=de" aria-current="page">Nexus</a><a href="/hfo/">Zukunft</a><a href="/climate/">Klima</a><a href="/health/">Gesundheit</a></nav><div class="ss-pagecode">SYS/02</div></div>
+  <main class="app" id="app">
+    <div id="map" class="map" aria-label="Karte der wöchentlichen Meldungen nach Verwaltungsgebiet"></div>
+    <div class="error-banner" id="errorBanner" role="alert"></div>
+
+    <aside class="panel control-panel" aria-label="Filter für Konfliktdaten">
+      <header class="panel-head"><div class="eyebrow">Konfliktdaten von ACLED</div><h1>Global Conflict Nexus</h1><div class="subtitle"><b>Wie entwickeln sich Konflikte?</b> Vergleichen Sie die gemeldeten Fälle politischer Gewalt und die Demonstrationen nach Region und Zeitraum. Die Daten zeigen, wo sich Ereignisse häufen und wie sich die Zahlen verändern. Aktuelle Naturgefahren finden Sie hier. <a href="/monitor/?lang=de" style="color:var(--mint)">Disaster Monitor →</a></div><div class="status-line"><span class="pulse" id="liveState">Daten verfügbar</span><span id="coverageText">Daten werden geladen …</span></div></header>
+      <section class="filters">
+        <div class="field"><label for="region">Region <span>01</span></label><select id="region"><option value="">Alle Regionen</option></select></div>
+        <div class="field"><label for="country">Land oder Gebiet <span>02</span></label><select id="country"><option value="">Alle Länder</option></select></div>
+        <div class="split">
+          <div class="field"><label for="year">Zeitraum <span>03</span></label><select id="year"><option value="">Gesamter Zeitraum</option></select></div>
+          <div class="field"><label for="disorder">Kategorie <span>04</span></label><select id="disorder"><option value="">Alle Kategorien</option></select></div>
+        </div>
+        <div class="field"><label for="eventType">Ereignisart <span>05</span></label><select id="eventType"><option value="">Alle Ereignisarten</option></select></div>
+        <div class="field"><label for="subEvent">Unterkategorie <span>06</span></label><select id="subEvent"><option value="">Alle Unterkategorien</option></select></div>
+        <div class="actions"><button class="btn primary" id="applyBtn" disabled>Filter anwenden</button><button class="btn" id="resetBtn" disabled title="Filter zurücksetzen">Zurücksetzen</button></div>
+      </section>
+      <div class="accuracy" id="qualityNote" role="note">Datenqualität wird geprüft …</div><div class="accuracy"><b>So lesen Sie die Karte</b><br> Die Punkte markieren die Mittelpunkte der Verwaltungsgebiete. Der genaue Ereignisort kann davon abweichen. Für die Summe zählen die Werte im Feld <code>events</code>. Eine Zeile kann mehrere Ereignisse enthalten.</div>
+      <section class="legend"><div class="section-title"><span>Ereignisse nach Art</span><span id="legendTotal"></span></div><div class="legend-list" id="legend"><div class="empty">Wählen Sie die Filter aus und wenden Sie sie an.</div></div></section>
+      <div class="accuracy" id="downloadNote" role="status">Wählen Sie für den Download ein Land oder einen Zeitraum und wenden Sie die Filter an. Der gesamte Datenbestand kann grösser als 250 MB sein.</div>
+      <div class="linkrow"><a id="csvLink" aria-disabled="true">CSV herunterladen</a><a id="jsonLink" aria-disabled="true">JSON herunterladen</a><a href="/nexus/methods/?read=de">Methodik</a><a href="/nexus/evidence.json">Datennachweis</a><a href="https://acleddata.com/methodology/acled-codebook" rel="noopener">ACLED-Codebuch</a><a href="/de/">Zur Startseite</a></div>
+    </aside>
+
+    <aside class="panel analysis-panel loading" id="analysisPanel" aria-label="Auswertung der Konfliktdaten">
+      <header class="panel-head"><div class="eyebrow">Auswertung</div><h2 id="selectionTitle">Letzter verfügbarer Zeitraum</h2><div class="subtitle" id="selectionSubtitle">Der Vergleich umfasst jeweils gleich viele Wochen.</div></header>
+      <div class="analysis-inner">
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Gemeldete Ereignisse</div><div class="kpi-value" id="eventsKpi">—</div><div class="kpi-delta" id="eventsDelta">—</div></div>
+          <div class="kpi"><div class="kpi-label">Gemeldete Todesfälle</div><div class="kpi-value" id="fatalitiesKpi">—</div><div class="kpi-delta" id="fatalitiesDelta">—</div></div>
+          <div class="kpi"><div class="kpi-label">Verwaltungsgebiete</div><div class="kpi-value" id="areasKpi">—</div><div class="kpi-delta">mit Meldungen</div></div>
+          <div class="kpi"><div class="kpi-label">Todesfälle je 100 Ereignisse</div><div class="kpi-value" id="ratioKpi">—</div><div class="kpi-delta">Verhältnis ohne Aussage zu den Ursachen</div></div>
+        </div>
+        <section class="module"><div class="module-head"><div class="module-title">Wochenverlauf</div><div class="metric-toggle"><button class="active" data-chart="reported_events">Ereignisse</button><button data-chart="reported_fatalities">Todesfälle</button></div></div><div class="chart" id="chart"></div><div class="chart-note"><span id="chartStart">—</span><span>Wochenbeginn · Lücken bedeuten fehlende Daten</span><span id="chartEnd">—</span></div></section>
+        <details class="module"><summary>Wochenwerte</summary><div style="max-height:240px;overflow:auto"><table style="width:100%;font-size:14px"><thead><tr><th>Wochenbeginn</th><th>Ereignisse</th><th>Todesfälle</th></tr></thead><tbody id="weeklyValues"></tbody></table></div></details><section class="module"><div class="module-head"><div class="module-title">Regionen mit den meisten Meldungen</div><span class="eyebrow" id="rankMetric">gemeldete Ereignisse</span></div><div class="rank-list" id="ranking"><div class="empty">Daten werden geladen …</div></div></section>
+        <section class="module"><div class="module-head"><div class="module-title">Was die Zahlen aussagen</div></div><div class="subtitle">Die Daten erfassen nur gemeldete Ereignisse. Sie geben keinen vollständigen Überblick über das Ausmass der Gewalt und lassen keine Rückschlüsse auf Ursachen oder Verantwortung zu. Die Zahl der Todesfälle beruht auf Schätzungen, die ACLED nachträglich korrigieren kann.</div></section>
+      </div>
+    </aside>
+
+    <div class="map-key" aria-label="Grösse der Kartenpunkte"><button class="active" data-mapmetric="reported_events">Grösse nach Ereignissen</button><button data-mapmetric="reported_fatalities">Grösse nach Todesfällen</button><span style="padding:6px;font-size:12px">Grösse relativ zur Auswahl</span></div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (()=>{
+    const $=id=>document.getElementById(id), fmt=n=>Number(n||0).toLocaleString('de-CH');
+    const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    const labels={"Global":"Weltweit","Akrotiri and Dhekelia":"Akrotiri und Dhekelia","Antarctica":"Antarktis","Arctic Ocean":"Arktischer Ozean","Atlantic Ocean":"Atlantischer Ozean","Indian Ocean":"Indischer Ozean","Mediterranean Sea":"Mittelmeer","Pacific Ocean":"Pazifischer Ozean","Southern Ocean":"Südlicher Ozean","International Waters":"Internationale Gewässer","Caribbean":"Karibik","Caucasus and Central Asia":"Kaukasus und Zentralasien","Central America":"Mittelamerika","East Asia":"Ostasien","Eastern Africa":"Ostafrika","Europe":"Europa","Middle Africa":"Zentralafrika","Middle East":"Naher Osten","North America":"Nordamerika","Northern Africa":"Nordafrika","Oceania":"Ozeanien","South America":"Südamerika","South Asia":"Südasien","Southeast Asia":"Südostasien","Southern Africa":"Südliches Afrika","Western Africa":"Westafrika","Battles":"Kämpfe","Explosions/Remote violence":"Explosionen und Angriffe aus der Distanz","Violence against civilians":"Gewalt gegen Zivilpersonen","Protests":"Proteste","Riots":"Ausschreitungen","Strategic developments":"Strategische Entwicklungen","Political violence":"Politische Gewalt","Demonstrations":"Demonstrationen","Political violence + demonstrations (overlap)":"Politische Gewalt und Demonstrationen","Armed clash":"Bewaffnete Auseinandersetzung","Suicide bomb":"Selbstmordanschlag","Peaceful protest":"Friedlicher Protest","Violent demonstration":"Gewaltsame Demonstration","Agreement":"Vereinbarung","Arrests":"Festnahmen","Disrupted weapons use":"Verhinderter Waffeneinsatz","Attack":"Angriff","Remote explosive/landmine/IED":"Ferngezündeter Sprengsatz, Landmine oder Sprengfalle","Mob violence":"Gewalt durch eine Menschenmenge","Protest with intervention":"Protest mit Eingreifen der Behörden","Change to group/activity":"Veränderung einer Gruppe oder ihrer Aktivitäten","Looting/property destruction":"Plünderung oder Sachbeschädigung","Other":"Sonstiges","Sexual violence":"Sexualisierte Gewalt","Excessive force against protesters":"Unverhältnismässige Gewalt gegen Demonstrierende","Abduction/forced disappearance":"Entführung oder Verschleppung","Shelling/artillery/missile attack":"Beschuss, Artillerie- oder Raketenangriff","Air/drone strike":"Luft- oder Drohnenangriff","Headquarters or base established":"Einrichtung eines Hauptquartiers oder Stützpunkts","Grenade":"Granatenangriff","Non-violent transfer of territory":"Gewaltlose Gebietsübergabe","Government regains territory":"Rückeroberung durch Regierungstruppen","Non-state actor overtakes territory":"Gebietsübernahme durch eine nichtstaatliche Gruppe","Chemical weapon":"Einsatz chemischer Waffen"}, countryCodes={"Svalbard & Jan Mayen":"SJ","Slovenia":"SI","Bosnia & Herzegovina":"BA","Tunisia":"TN","Thailand":"TH","Peru":"PE","Mozambique":"MZ","Venezuela":"VE","Vietnam":"VN","Ecuador":"EC","Niger":"NE","Congo":"CG","Cameroon":"CM","Anguilla":"AI","Antigua & Barbuda":"AG","Northern Mariana Islands":"MP","Algeria":"DZ","Brunei":"BN","Dominica":"DM","Georgia":"GE","Faroe Islands":"FO","Mexico":"MX","Guyana":"GY","Kosovo":"XK","Benin":"BJ","Albania":"AL","Taiwan":"TW","Syria":"SY","U.S. Outlying Islands":"UM","Liechtenstein":"LI","New Caledonia":"NC","Nigeria":"NG","Sweden":"SE","United Arab Emirates":"AE","Jersey":"JE","Azerbaijan":"AZ","Australia":"AU","Türkiye":"TR","United States":"US","Eritrea":"ER","Denmark":"DK","Bahamas":"BS","Sint Maarten":"SX","Solomon Islands":"SB","Cyprus":"CY","Guinea":"GN","United Kingdom":"GB","American Samoa":"AS","Falkland Islands":"FK","Singapore":"SG","French Polynesia":"PF","Andorra":"AD","Mauritius":"MU","British Indian Ocean Territory":"IO","Costa Rica":"CR","French Guiana":"GF","Equatorial Guinea":"GQ","China":"CN","Bolivia":"BO","Netherlands":"NL","Zambia":"ZM","Greece":"GR","St. Martin":"MF","Moldova":"MD","Turkmenistan":"TM","Colombia":"CO","Mayotte":"YT","Panama":"PA","Cayman Islands":"KY","India":"IN","Spain":"ES","North Korea":"KP","Hungary":"HU","Cocos (Keeling) Islands":"CC","Trinidad & Tobago":"TT","Botswana":"BW","Somalia":"SO","Gabon":"GA","Slovakia":"SK","Guadeloupe":"GP","Egypt":"EG","Turks & Caicos Islands":"TC","Liberia":"LR","Lebanon":"LB","Chad":"TD","Lithuania":"LT","Honduras":"HN","Montserrat":"MS","Gambia":"GM","Nauru":"NR","St Helena, Ascension, Tristan da Cunha":"SH","Argentina":"AR","Rwanda":"RW","Russia":"RU","Finland":"FI","Guernsey":"GG","Mongolia":"MN","Jamaica":"JM","Cambodia":"KH","Malaysia":"MY","Ethiopia":"ET","Cabo Verde":"CV","Qatar":"QA","Jordan":"JO","Indonesia":"ID","Fiji":"FJ","Uganda":"UG","Pakistan":"PK","Vatican City":"VA","São Tomé & Príncipe":"ST","Palau":"PW","Bhutan":"BT","Djibouti":"DJ","Oman":"OM","Congo (DRC)":"CD","St. Lucia":"LC","Isle of Man":"IM","Haiti":"HT","Namibia":"NA","Tajikistan":"TJ","Belgium":"BE","Bonaire, Sint Eustatius and Saba":"BQ","Cuba":"CU","Japan":"JP","Gibraltar":"GI","Luxembourg":"LU","St. Pierre & Miquelon":"PM","Latvia":"LV","Laos":"LA","Lesotho":"LS","Togo":"TG","Grenada":"GD","Myanmar":"MM","Yemen":"YE","Belize":"BZ","Iran":"IR","Central African Republic":"CF","Serbia":"RS","Vanuatu":"VU","Pitcairn Islands":"PN","Guatemala":"GT","Chile":"CL","U.S. Virgin Islands":"VI","British Virgin Islands":"VG","Israel":"IL","Norfolk Island":"NF","Hong Kong SAR":"HK","Brazil":"BR","Nicaragua":"NI","Marshall Islands":"MH","Cook Islands":"CK","Austria":"AT","Norway":"NO","Uruguay":"UY","Philippines":"PH","Angola":"AO","Ghana":"GH","New Zealand":"NZ","Tonga":"TO","Timor-Leste":"TL","San Marino":"SM","Eswatini":"SZ","Bermuda":"BM","Armenia":"AM","Tokelau":"TK","Samoa":"WS","Guinea-Bissau":"GW","Iceland":"IS","Paraguay":"PY","Puerto Rico":"PR","Curaçao":"CW","Sierra Leone":"SL","Tanzania":"TZ","Kiribati":"KI","Monaco":"MC","Papua New Guinea":"PG","Burundi":"BI","St. Barthélemy":"BL","Burkina Faso":"BF","Palestinian Authority":"PS","Romania":"RO","Nepal":"NP","Mali":"ML","Afghanistan":"AF","Mauritania":"MR","Bulgaria":"BG","Libya":"LY","Bahrain":"BH","Macao SAR":"MO","South Sudan":"SS","South Africa":"ZA","Uzbekistan":"UZ","St. Kitts & Nevis":"KN","Belarus":"BY","Sri Lanka":"LK","Korea":"KR","Barbados":"BB","Switzerland":"CH","Martinique":"MQ","Tuvalu":"TV","Malta":"MT","Czechia":"CZ","Niue":"NU","Senegal":"SN","Portugal":"PT","Bangladesh":"BD","Dominican Republic":"DO","Suriname":"SR","Zimbabwe":"ZW","Greenland":"GL","Comoros":"KM","Kuwait":"KW","Morocco":"MA","Åland Islands":"AX","Wallis & Futuna":"WF","Sudan":"SD","St. Vincent & Grenadines":"VC","Côte d’Ivoire":"CI","Christmas Island":"CX","Seychelles":"SC","Kenya":"KE","Réunion":"RE","Italy":"IT","Poland":"PL","Canada":"CA","Croatia":"HR","France":"FR","Maldives":"MV","Ukraine":"UA","Guam":"GU","Montenegro":"ME","Ireland":"IE","Micronesia":"FM","Estonia":"EE","Madagascar":"MG","North Macedonia":"MK","Kyrgyzstan":"KG","Aruba":"AW","Iraq":"IQ","El Salvador":"SV","Saudi Arabia":"SA","Germany":"DE","Kazakhstan":"KZ","Malawi":"MW","Antigua and Barbuda":"AG","Bailiwick of Guernsey":"GG","Bailiwick of Jersey":"JE","Bosnia and Herzegovina":"BA","Cape Verde":"CV","Caribbean Netherlands":"BQ","Curacao":"CW","Czech Republic":"CZ","Democratic Republic of Congo":"CD","East Timor":"TL","Ivory Coast":"CI","Palestine":"PS","Republic of Congo":"CG","Reunion":"RE","Saint Helena, Ascension and Tristan da Cunha":"SH","Saint Kitts and Nevis":"KN","Saint Lucia":"LC","Saint Pierre and Miquelon":"PM","Saint Vincent and the Grenadines":"VC","Saint-Barthelemy":"BL","Saint-Martin":"MF","Sao Tome and Principe":"ST","South Korea":"KR","Trinidad and Tobago":"TT","Turkey":"TR","Turks and Caicos Islands":"TC","Virgin Islands, U.S.":"VI","Wallis and Futuna":"WF","eSwatini":"SZ"},namesDE=new Intl.DisplayNames(['de-CH'],{type:'region'}),local=k=>labels[k]||(countryCodes[k]?namesDE.of(countryCodes[k]):k);
+    const colors={'Battles':'#ef5350','Explosions/Remote violence':'#ff8a3d','Violence against civilians':'#b56cff','Protests':'#61a8ff','Riots':'#f6c453','Strategic developments':'#55e6b1'};
+    let options=null,mapRows=[],series=[],typeRows=[],mapMetric='reported_events',chartMetric='reported_events',generation=0,controller=null,applied=new URLSearchParams();
+    function syncTop(){const ribbon=document.querySelector('.ss-ribbon'),trust=document.querySelector('.ss-trustbar');const h=(ribbon?.getBoundingClientRect().height||48)+(trust?.getBoundingClientRect().height||0);document.documentElement.style.setProperty('--nexus-top',`${Math.ceil(h)}px`);setTimeout(()=>map.invalidateSize(),50)}
+    const map=L.map('map',{zoomControl:false,preferCanvas:true,zoomSnap:0.25}).setView([48,18],4);L.control.zoom({position:'bottomleft',zoomInTitle:'Vergrössern',zoomOutTitle:'Verkleinern'}).addTo(map);
+    // Same-origin outlines remain underneath the external raster tiles.
+    const outlinePane=map.createPane('orbitOutlines');
+    outlinePane.style.zIndex='150';outlinePane.style.pointerEvents='none';
+    const outlineRenderer=L.svg({pane:'orbitOutlines',padding:0.4});
+    fetch('/assets/cyber-continents.bf5287202d.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(countries=>{
+      for(const [,rings] of countries){
+        L.polygon(rings.map(ring=>ring.map(([x,y])=>[y,x])),{renderer:outlineRenderer,interactive:false,color:'#61909d',weight:0.8,fillColor:'#183e50',fillOpacity:1}).addTo(map);
+      }
+    }).catch(()=>{outlinePane.dataset.unavailable='true'});
+    const tiles=window.observatoryTiles?.dark?L.tileLayer(window.observatoryTiles.dark,window.observatoryTiles.options||{}):null;
+    const namesNX=new Intl.DisplayNames([document.documentElement.lang||'en'],{type:'region'});
+    const labelsNX=L.layerGroup();
+    const labelsOnFailure=()=>{if(map.hasLayer(labelsNX))return;labelsNX.addTo(map);
+      for(const [id,lat,lon] of [['GB',54,-2],['FR',46,2],['DE',51,10],['ES',40,-4],['IT',42,13],['PL',52,19],['UA',49,32],['SE',62,16],['FI',64,26],['TR',39,35],['RO',46,25],['NO',65,12],['CH',46.8,8.2],['AT',47.5,14],['CZ',49.8,15],['HU',47,19],['PT',39,-8],['BE',50.8,4.5],['NL',52.3,5.5],['GR',39,22],['IE',53,-8]]){if(map.getZoom()<(id==='CH'?6:['AT','CZ','HU','BE','NL','NO','PT','IE'].includes(id)?5:(['GB','IT','SE','TR','RO','FI'].includes(id)?3.5:2.85)))continue;
+      L.tooltip({className:'country-tag',direction:'center',opacity:.86,interactive:false}).setLatLng([lat,lon]).setContent(namesNX.of(id)).addTo(labelsNX)}};
+    tiles?.once('tileerror',()=>{map.removeLayer(tiles);labelsOnFailure();map.on('zoomend',()=>{labelsNX.clearLayers();map.removeLayer(labelsNX);labelsOnFailure()})});
+    if(tiles)tiles.addTo(map);else labelsOnFailure();
+    const markers=L.layerGroup().addTo(map);
+    function params(){const p=new URLSearchParams();[['region','region'],['country','country'],['year','year'],['disorder','disorder_type'],['eventType','event_type'],['subEvent','sub_event_type']].forEach(([id,key])=>{if($(id).value)p.set(key,$(id).value)});return p}
+    function lockDownloads(){for(const id of ['csvLink','jsonLink']){$(id).removeAttribute('href');$(id).setAttribute('aria-disabled','true');}$('downloadNote').textContent='Wählen Sie für den Download ein Land oder einen Zeitraum und wenden Sie die Filter an. Der gesamte Datenbestand kann grösser als 250 MB sein.';}
+    function syncUrl(p){const url=new URL(location.href);const reading='de';url.search='';if(reading==='de')url.searchParams.set('read',reading);p.forEach((v,k)=>url.searchParams.set(k,v));history.replaceState(null,'',url);lockDownloads();if(p.has('country')||p.has('year')){for(const [id,format] of [['csvLink','csv'],['jsonLink','json']]){$(id).href='/nexus/api/export.'+format+'?'+p;$(id).removeAttribute('aria-disabled');}$('downloadNote').textContent='Auswahl für den Download · '+local(p.get('country')||p.get('region')||'Alle Länder')+' · '+(p.get('year')||'alle verfügbaren Jahre')+'. Die Dateien enthalten nur die ausgewählten Daten. Die CSV-Datei ist meist kleiner als die JSON-Datei.';}}
+    async function getJson(url,signal){const r=await fetch(url,{signal});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||`Request failed (${r.status})`);return r.json()}
+    function delta(el,value,label){if(value===null||value===undefined){el.textContent='Kein Vergleich möglich';el.className='kpi-delta';return}el.textContent=`${value>0?'+':''}${Number(value).toLocaleString('de-CH')} % ${label}`;el.className='kpi-delta '+(value>0?'up':value<0?'down':'')}
+    function title(){const bits=[applied.get('country')||applied.get('region')||'Global',applied.get('year')||'Gesamter Zeitraum',applied.get('event_type')].filter(Boolean);$('selectionTitle').textContent=bits.map(local).join(' / ')}
+    const nxDE=document.documentElement.lang.startsWith('de'),nxText=(a,b)=>nxDE?a:b;
+    const nxMobile=matchMedia('(max-width:1000px), (max-height:600px)');
+    const nxFilter=document.querySelector('#app .filters'),nxSlot=document.createComment('filters'),nxBox=document.createElement('div');
+    nxFilter.before(nxSlot);nxFilter.id='nx-controls';nxBox.id='nx-bar';nxBox.innerHTML='<button type="button" aria-expanded="false" aria-controls="nx-controls" id="nx-filter">'+nxText('Filter','Filters')+' <span>＋</span></button><strong id="nx-summary" aria-live="polite"></strong>';
+    $('app').before(nxBox);
+    const nxToggle=$('nx-filter'),nxExpand=(v)=>{nxToggle.setAttribute('aria-expanded',String(v));nxToggle.querySelector('span').textContent=v?'−':'＋';nxFilter.hidden=nxMobile.matches&&!v};
+    function nxLayout(){
+     if(nxMobile.matches)nxBox.append(nxFilter);else nxSlot.after(nxFilter);
+     nxExpand(false);requestAnimationFrame(()=>map.invalidateSize({pan:false}));
+    }
+    nxToggle.onclick=()=>{nxExpand(nxFilter.hidden);if(!nxFilter.hidden)nxBox.scrollIntoView({block:'start'})};
+    nxBox.addEventListener('keydown',ev=>{if(ev.key==='Escape'){nxExpand(false);nxToggle.focus()}});
+    nxMobile.addEventListener('change',nxLayout);nxLayout();
+    const nxKey=document.querySelector('.map-key'),nxDots=document.createElement('div');
+    nxDots.className='nx-categories';nxKey.after(nxDots);
+    const nxName=v=>typeof local==='function'?local(v):v;
+    let nxFit=true;
+    const explorer=window.ORBITNexus?.({map,markers,labelsNX,L,legend:nxDots,t:nxText,esc,fmt,label:nxName});
+    function drawMap(){
+      markers.clearLayers();nxDots.replaceChildren();
+      const groups=new Map(),types=new Set(),bounds=[];
+      for(const row of mapRows){
+       if(row.lat==null||row.lon==null||!Number.isFinite(+row.lat)||!Number.isFinite(+row.lon)||Math.abs(+row.lat)>90||Math.abs(+row.lon)>180)continue;
+       const value=Number(row[mapMetric]);if(!Number.isFinite(value)||value<=0)continue;
+       const id=JSON.stringify([row.country,row.admin1,row.lat,row.lon]);
+       if(!groups.has(id))groups.set(id,{row,total:0,rows:[]});
+       const g=groups.get(id);g.total+=value;g.rows.push(row);types.add(row.event_type)
+      }
+      const points=Array.from(groups.values()).sort((a,b)=>b.total-a.total),max=points[0]?.total||1;
+      const size=mapMetric==='reported_events'?nxText('Ereignisse','Events'):nxText('Gemeldete Todesfälle','Reported fatalities');
+      const title=['country','region'].map(k=>applied.get(k)).find(Boolean);
+      const current=title?nxName(title):nxText('Weltweit','Global');
+      $('nx-summary').textContent=current+' · '+(applied.get('year')||nxText('alle Jahre','all years'))+' · '+fmt(points.length)+' '+nxText('Kartenpunkte','map points');
+      const single=({row,total,rows})=>{
+       rows.sort((a,b)=>b[mapMetric]-a[mapMetric]);
+       const color=colors[rows[0].event_type]||'#9aa7a0';
+       const marker=L.circleMarker([+row.lat,+row.lon],{radius:5+13*Math.sqrt(total/max),fillColor:color,color:'#e5f6ff',weight:1.35,fillOpacity:.98});
+       const name=row.admin1||nxName(row.country);
+       marker.bindTooltip(()=>esc(name)+' · '+fmt(total),{direction:'top',opacity:1});
+       marker.bindPopup(()=>'<div class="popup-title">'+esc(name)+'</div><b>'+esc(nxName(row.country))+' · '+esc(size)+' '+fmt(total)+'</b>'+rows.map(r=>'<div class="nx-record"><b>'+esc(nxName(r.event_type))+'</b><br>'+fmt(r.reported_events)+nxText(' Ereignisse · ',' events · ')+fmt(r.reported_fatalities)+nxText(' Todesfälle',' fatalities')+'<br>'+esc(r.first_week)+' – '+esc(r.last_week)+'</div>').join(''),{maxWidth:265,maxHeight:235});
+       marker.addTo(markers)
+      }
+      nxDots.innerHTML='<b>'+(!points.length?nxText('Keine Kartenpunkte für diese Auswahl.','No points for this selection.'):(mapMetric==='reported_events'?nxText('Farbe nach häufigster Ereignisart am Kartenpunkt','Colour by most frequent event type at this point'):nxText('Farbe nach Ereignisart mit den meisten gemeldeten Todesfällen','Colour by event type with the most reported fatalities')))+'</b>'+Array.from(types).sort().map(k=>'<span><i style="background:'+(colors[k]||'#9aa7a0')+'"></i>'+esc(nxName(k))+'</span>').join('');
+      for(const {row} of points)bounds.push([+row.lat,+row.lon]);
+      if(nxFit){
+       if(nxMobile.matches&&!nxFilter.hidden){nxExpand(false);nxToggle.focus({preventScroll:true});nxBox.scrollIntoView({block:'start'})}
+       map.invalidateSize({pan:false});
+       if(bounds.length&&title)map.fitBounds(!applied.get('country')&&title==='Europe'?[[34,-13],[70,43]]:bounds,{padding:[15,24],maxZoom:applied.get('country')?7:5,animate:false});
+       else if(!title)map.fitBounds([[-56,-166],[75,176]],{padding:[5,8],animate:false});
+       nxFit=false
+      }
+      if(explorer)explorer.group(points,mapMetric,size,single);else points.forEach(single);
+    }
+    function drawChart(){
+      explorer?.compare(series,chartMetric);
+      const node=$('chart');$('chartStart').textContent=series[0]?.week||'—';$('chartEnd').textContent=series.at(-1)?.week||'—';
+      const known=series.filter(d=>d[chartMetric]!==null&&d[chartMetric]!==undefined);
+      if(!known.length){node.innerHTML='<div class="empty">Für diese Auswahl liegen keine Daten vor. Das schliesst Ereignisse in diesem Zeitraum nicht aus.</div>';$('weeklyValues').innerHTML='';return}
+      const w=390,h=112,p=12,max=Math.max(...known.map(d=>+d[chartMetric]),1),first=Date.parse(series[0].week),last=Date.parse(series.at(-1).week),span=Math.max(last-first,604800000);
+      let path='',joined=false,circles='';
+      for(const row of series){if(row[chartMetric]===null||row[chartMetric]===undefined){joined=false;continue}const x=p+(Date.parse(row.week)-first)*(w-2*p)/span,y=h-p-(+row[chartMetric])*(h-2*p)/max;path+=`${joined?'L':'M'}${x},${y} `;joined=true;circles+=`<circle cx="${x}" cy="${y}" r="2.5" fill="#55e6b1"><title>Woche ab ${esc(row.week)}: ${fmt(row[chartMetric])}</title></circle>`}
+      node.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${chartMetric==='reported_events'?'Ereignisse':'Todesfälle'} pro Woche. Lücken zeigen fehlende Angaben."><path d="${path}" fill="none" stroke="#55e6b1" stroke-width="1.6"/>${circles}<text x="${w-p}" y="12" text-anchor="end" fill="#b7c5bd" font-size="12">Max ${fmt(max)}</text><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#53665b"/></svg>`;
+      $('weeklyValues').innerHTML=series.map(r=>`<tr><td>${esc(r.week)}</td><td>${r.reported_events===null?'Keine Daten':fmt(r.reported_events)}</td><td>${r.reported_fatalities===null?'—':fmt(r.reported_fatalities)}</td></tr>`).join('');
+    }
+    function drawLegend(){const total=typeRows.reduce((s,r)=>s+(+r.reported_events||0),0);$('legendTotal').textContent=fmt(total);$('legend').innerHTML=typeRows.length?typeRows.map(r=>`<div class="legend-row"><span class="dot" style="background:${colors[r.event_type]||'#9aa7a0'}"></span><span>${esc(local(r.event_type))}</span><strong>${fmt(r.reported_events)}</strong></div>`).join(''):'<div class="empty">Keine Ereignisarten für diese Auswahl.</div>'}
+    function drawRanking(rows){$('ranking').innerHTML=rows.length?rows.map((r,i)=>`<div class="rank"><span class="rank-no">${String(i+1).padStart(2,'0')}</span><div class="rank-name"><b>${esc(r.admin1||local(r.country))}</b><span>${esc(local(r.country))} · ${fmt(r.active_weeks)} ${r.active_weeks===1?"Woche":"Wochen"} mit Meldungen</span></div><span class="rank-val">${fmt(r.reported_events)}</span></div>`).join(''):'<div class="empty">Für diese Auswahl liegen keine Gebietsdaten vor.</div>'}
+    async function load(){
+      const p=params(),id=++generation;controller?.abort();controller=new AbortController();lockDownloads();
+      $('analysisPanel').classList.add('loading');$('analysisPanel').setAttribute('aria-busy','true');$('errorBanner').classList.remove('show');
+      try{
+        const data=await getJson('/nexus/api/dashboard?'+p,controller.signal);if(id!==generation)return;
+        const summary=data.summary,c=summary.current;applied=new URLSearchParams(p);syncUrl(p);title();
+        $('eventsKpi').textContent=fmt(c.reported_events);$('fatalitiesKpi').textContent=fmt(c.reported_fatalities);$('areasKpi').textContent=fmt(c.admin1_areas);$('ratioKpi').textContent=c.fatalities_per_100_events==null?'—':Number(c.fatalities_per_100_events).toLocaleString('de-CH');
+        delta($('eventsDelta'),summary.previous?.event_change_percent,'gegenüber dem Vergleichszeitraum');delta($('fatalitiesDelta'),summary.previous?.fatality_change_percent,'gegenüber dem Vergleichszeitraum');
+        const period=summary.period;$('selectionSubtitle').textContent=period.start?`${summary.selected_weeks} Wochen · ${period.start} – ${period.end}. `+(summary.previous?`Wochenbeginn im Vergleichszeitraum · ${summary.previous.period.start} – ${summary.previous.period.end}. Die Berichterstattung kann sich unterscheiden.`:'Ein Vergleich ist für diesen Zeitraum nicht möglich.'):'Keine Wochendaten für diesen Zeitraum.';
+        mapRows=data.map.locations;series=data.timeseries.series;typeRows=data.types.event_types;nxFit=true;drawMap();drawChart();drawLegend();drawRanking(data.ranking.areas);
+      }catch(e){if(id!==generation||e.name==='AbortError')return;$('errorBanner').textContent='Die Filter konnten nicht angewendet werden. Bitte versuchen Sie es erneut.';$('errorBanner').classList.add('show')}
+      finally{if(id===generation){$('analysisPanel').classList.remove('loading');$('analysisPanel').setAttribute('aria-busy','false')}}
+    }
+    document.querySelectorAll('.filters select').forEach(el=>el.addEventListener('change',lockDownloads));
+    function fill(select,values,label=x=>x,value=x=>x){select.innerHTML=select.id==='country'?'<option value="">Alle Länder</option>':select.options[0]?.outerHTML||'';values.forEach(item=>{const o=document.createElement('option');o.value=value(item);o.textContent=local(label(item));select.appendChild(o)})}
+    function countries(){if(!options)return;const region=$('region').value,current=$('country').value,rows=options.countries.filter(x=>!region||x.region===region);fill($('country'),rows,x=>x.country,x=>x.country);if(rows.some(x=>x.country===current))$('country').value=current}
+    function subevents(){if(!options)return;const type=$('eventType').value,current=$('subEvent').value,rows=options.sub_event_types.filter(x=>!type||x.event_type===type);fill($('subEvent'),rows,x=>x.sub_event_type,x=>x.sub_event_type);if(rows.some(x=>x.sub_event_type===current))$('subEvent').value=current}
+    async function init(){syncTop();try{const [opts,status]=await Promise.all([getJson('/nexus/api/options'),getJson('/nexus/api/status')]);options=opts;fill($('region'),opts.regions);fill($('year'),opts.years.slice().reverse(),y=>opts.years[0]===y?`${y} · unvollständig`:opts.years.at(-1)===y?`${y} · unvollständig`:y);fill($('disorder'),opts.disorder_types,x=>x.includes('Political violence;')?'Political violence + demonstrations (overlap)':x);fill($('eventType'),opts.event_types);const url=new URLSearchParams(location.search);$('region').value=url.get('region')??'Europe';countries();$('country').value=url.get('country')??'';$('year').value=url.get('year')??String(Math.max(...opts.years.map(Number)));$('disorder').value=url.get('disorder_type')??'';$('eventType').value=url.get('event_type')??'';subevents();$('subEvent').value=url.get('sub_event_type')??'';const age=(Date.now()-Date.parse(status.database_updated))/86400000,stale=age>10||status.update?.status==='failed';$('liveState').textContent=stale?'Aktualisierung prüfen':'Wöchentliche Daten';$('liveState').style.color=stale?'#f6c453':'#a3e635';$('coverageText').textContent=`Bis ${status.last_week_end} · eingelesen am ${status.database_updated.slice(0,10)}`;$('coverageText').title='Eine Woche läuft von Samstag bis Freitag. Wir aktualisieren die Daten wöchentlich.';if(status.update?.status==='failed'){const reason=status.update.error==='new repeated aggregate keys require source review'?'Neue Widersprüche in den Quelldaten haben den Import gestoppt. Die letzte geprüfte Version bleibt verfügbar.':'Die neuen Daten haben die Prüfung nicht bestanden. Die letzte geprüfte Version bleibt verfügbar.';$('coverageText').textContent+=' · '+reason;}const ev=await getJson('/nexus/api/evidence');$('qualityNote').textContent=`Wir prüfen ${ev.quality.repeated_aggregate_keys} Gruppen mit widersprüchlichen Angaben. Die ${fmt(ev.quality.quarantined.rows)} betroffenen Zeilen bleiben im Original erhalten. Bis zur Klärung fehlen sie in Summen und Downloads. Näheres unter «Methodik».`;$('resetBtn').disabled=false;$('applyBtn').disabled=false;await load()}catch(e){$('liveState').textContent='Daten nicht verfügbar';$('errorBanner').textContent='Die Daten konnten nicht geladen werden. Bitte versuchen Sie es später erneut.';$('errorBanner').classList.add('show')}}
+    $('region').addEventListener('change',countries);$('eventType').addEventListener('change',subevents);$('applyBtn').addEventListener('click',load);$('resetBtn').addEventListener('click',()=>{['region','country','year','disorder','eventType','subEvent'].forEach(id=>$(id).value='');countries();subevents();load()});document.querySelectorAll('[data-mapmetric]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mapmetric]').forEach(x=>x.classList.remove('active'));b.classList.add('active');mapMetric=b.dataset.mapmetric;drawMap()});document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-chart]').forEach(x=>x.classList.remove('active'));b.classList.add('active');chartMetric=b.dataset.chart;drawChart()});window.addEventListener('resize',syncTop);window.addEventListener('observatory:trust-ready',syncTop);init();
+  })();
+  </script>
+  <script src="/assets/nexus-trust-de-82797ecf00b0.js"></script>
+<script src="/assets/dashboard-layout-v1.js"></script><link rel="stylesheet" href="/assets/interface-readability-v1.css?v=20260907-1">
+<p class="dataset-reuse-note"><a href="https://sebastienspiess.ch/data-licenses/2026-10-27/?read=de#nexus">Datenlizenzen und Nutzungsbedingungen</a></p>
+<script defer data-view="nexus" src="/assets/nexus-timeline-4c345bf6c86b.js"></script>{% else %}<body data-observatory="nexus">
+  <div class="ss-ribbon"><div class="ss-id"><b>SEBASTIEN SPIESS</b><span>DATA OBSERVATORIES</span></div><nav class="ss-links"><a href="/">Index</a><a href="/monitor/">OSINT</a><a href="/nexus/" aria-current="page">Nexus</a><a href="/hfo/">Futures</a><a href="/climate/">Climate</a><a href="/health/">Health</a></nav><div class="ss-pagecode">SYS/02</div></div>
+  <main class="app" id="app">
+    <div id="map" class="map" aria-label="Map of weekly Admin-1 conflict aggregates"></div>
+    <div class="error-banner" id="errorBanner" role="alert"></div>
+
+    <aside class="panel control-panel" aria-label="Conflict data filters">
+      <header class="panel-head"><div class="eyebrow">Observed evidence / ACLED</div><h1>Global Conflict Nexus</h1><div class="subtitle"><b>How is conflict evolving?</b> Historical political-violence and demonstration records: change, concentration and reported human impact without causal inference. Current hazards remain in the <a href="/monitor/" style="color:var(--mint)">Disaster Monitor →</a></div><div class="status-line"><span class="pulse" id="liveState">DATA ONLINE</span><span id="coverageText">loading…</span></div></header>
+      <section class="filters">
+        <div class="field"><label for="region">Region <span>01</span></label><select id="region"><option value="">All regions</option></select></div>
+        <div class="field"><label for="country">Country / territory <span>02</span></label><select id="country"><option value="">All countries</option></select></div>
+        <div class="split">
+          <div class="field"><label for="year">Period <span>03</span></label><select id="year"><option value="">Full coverage</option></select></div>
+          <div class="field"><label for="disorder">Evidence class <span>04</span></label><select id="disorder"><option value="">All classes</option></select></div>
+        </div>
+        <div class="field"><label for="eventType">Event type <span>05</span></label><select id="eventType"><option value="">All event types</option></select></div>
+        <div class="field"><label for="subEvent">Sub-event type <span>06</span></label><select id="subEvent"><option value="">All sub-event types</option></select></div>
+        <div class="actions"><button class="btn primary" id="applyBtn" disabled>Apply evidence filter</button><button class="btn" id="resetBtn" disabled title="Reset filters">Reset</button></div>
+      </section>
+      <div class="accuracy" id="qualityNote" role="note">Loading data-quality status…</div><div class="accuracy"><b>Spatial precision:</b> markers show Admin‑1 centroids, not exact event locations. Counts sum the source <code>events</code> field; each row may represent multiple events.</div>
+      <section class="legend"><div class="section-title"><span>Event-type evidence</span><span id="legendTotal"></span></div><div class="legend-list" id="legend"><div class="empty">Apply a filter to load evidence.</div></div></section>
+      <div class="accuracy" id="downloadNote" role="status">Downloads: select a country or period, then apply your filters. Full-coverage exports can exceed 250 MB; filtered file sizes vary.</div>
+      <div class="linkrow"><a id="csvLink" aria-disabled="true">Download CSV</a><a id="jsonLink" aria-disabled="true">Download JSON</a><a href="/nexus/methods/">Methods</a><a href="/nexus/evidence.json">Evidence registry</a><a href="https://acleddata.com/methodology/acled-codebook" rel="noopener">ACLED codebook</a><a href="/">Back to index</a></div>
+    </aside>
+
+    <aside class="panel analysis-panel loading" id="analysisPanel" aria-label="Conflict evidence analysis">
+      <header class="panel-head"><div class="eyebrow">Analytical readout</div><h2 id="selectionTitle">Latest available period</h2><div class="subtitle" id="selectionSubtitle">Available source weeks; comparisons use matched week counts.</div></header>
+      <div class="analysis-inner">
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Reported events</div><div class="kpi-value" id="eventsKpi">—</div><div class="kpi-delta" id="eventsDelta">—</div></div>
+          <div class="kpi"><div class="kpi-label">Reported fatalities</div><div class="kpi-value" id="fatalitiesKpi">—</div><div class="kpi-delta" id="fatalitiesDelta">—</div></div>
+          <div class="kpi"><div class="kpi-label">Admin‑1 areas</div><div class="kpi-value" id="areasKpi">—</div><div class="kpi-delta">areas represented</div></div>
+          <div class="kpi"><div class="kpi-label">Fatalities / 100 events</div><div class="kpi-value" id="ratioKpi">—</div><div class="kpi-delta">descriptive, not causal</div></div>
+        </div>
+        <section class="module"><div class="module-head"><div class="module-title">Weekly trajectory</div><div class="metric-toggle"><button class="active" data-chart="reported_events">Events</button><button data-chart="reported_fatalities">Fatalities</button></div></div><div class="chart" id="chart"></div><div class="chart-note"><span id="chartStart">—</span><span>week starts · gaps ≠ zero</span><span id="chartEnd">—</span></div></section>
+        <details class="module"><summary>Weekly values</summary><div style="max-height:240px;overflow:auto"><table style="width:100%;font-size:14px"><thead><tr><th>Week start</th><th>Events</th><th>Fatalities</th></tr></thead><tbody id="weeklyValues"></tbody></table></div></details><section class="module"><div class="module-head"><div class="module-title">Geographic concentration</div><span class="eyebrow" id="rankMetric">reported events</span></div><div class="rank-list" id="ranking"><div class="empty">Loading…</div></div></section>
+        <section class="module"><div class="module-head"><div class="module-title">Interpretation boundary</div></div><div class="subtitle">Observed reporting patterns do not by themselves measure total conflict incidence, prove responsibility or establish causes. Fatalities are indicative reported estimates and may be revised by ACLED.</div></section>
+      </div>
+    </aside>
+
+    <div class="map-key" aria-label="Map symbol size"><button class="active" data-mapmetric="reported_events">Size: events</button><button data-mapmetric="reported_fatalities">Size: fatalities</button><span style="padding:6px;font-size:12px">Size relative to selection</span></div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+  (()=>{
+    const $=id=>document.getElementById(id), fmt=n=>Number(n||0).toLocaleString('en-US');
+    const esc=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    const colors={'Battles':'#ef5350','Explosions/Remote violence':'#ff8a3d','Violence against civilians':'#b56cff','Protests':'#61a8ff','Riots':'#f6c453','Strategic developments':'#55e6b1'};
+    let options=null,mapRows=[],series=[],typeRows=[],mapMetric='reported_events',chartMetric='reported_events',generation=0,controller=null,applied=new URLSearchParams();
+    function syncTop(){const ribbon=document.querySelector('.ss-ribbon'),trust=document.querySelector('.ss-trustbar');const h=(ribbon?.getBoundingClientRect().height||48)+(trust?.getBoundingClientRect().height||0);document.documentElement.style.setProperty('--nexus-top',`${Math.ceil(h)}px`);setTimeout(()=>map.invalidateSize(),50)}
+    const map=L.map('map',{zoomControl:false,preferCanvas:true,zoomSnap:0.25}).setView([48,18],4);L.control.zoom({position:'bottomleft'}).addTo(map);
+    // Same-origin outlines remain underneath the external raster tiles.
+    const outlinePane=map.createPane('orbitOutlines');
+    outlinePane.style.zIndex='150';outlinePane.style.pointerEvents='none';
+    const outlineRenderer=L.svg({pane:'orbitOutlines',padding:0.4});
+    fetch('/assets/cyber-continents.bf5287202d.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(countries=>{
+      for(const [,rings] of countries){
+        L.polygon(rings.map(ring=>ring.map(([x,y])=>[y,x])),{renderer:outlineRenderer,interactive:false,color:'#61909d',weight:0.8,fillColor:'#183e50',fillOpacity:1}).addTo(map);
+      }
+    }).catch(()=>{outlinePane.dataset.unavailable='true'});
+    const tiles=window.observatoryTiles?.dark?L.tileLayer(window.observatoryTiles.dark,window.observatoryTiles.options||{}):null;
+    const namesNX=new Intl.DisplayNames([document.documentElement.lang||'en'],{type:'region'});
+    const labelsNX=L.layerGroup();
+    const labelsOnFailure=()=>{if(map.hasLayer(labelsNX))return;labelsNX.addTo(map);
+      for(const [id,lat,lon] of [['GB',54,-2],['FR',46,2],['DE',51,10],['ES',40,-4],['IT',42,13],['PL',52,19],['UA',49,32],['SE',62,16],['FI',64,26],['TR',39,35],['RO',46,25],['NO',65,12],['CH',46.8,8.2],['AT',47.5,14],['CZ',49.8,15],['HU',47,19],['PT',39,-8],['BE',50.8,4.5],['NL',52.3,5.5],['GR',39,22],['IE',53,-8]]){if(map.getZoom()<(id==='CH'?6:['AT','CZ','HU','BE','NL','NO','PT','IE'].includes(id)?5:(['GB','IT','SE','TR','RO','FI'].includes(id)?3.5:2.85)))continue;
+      L.tooltip({className:'country-tag',direction:'center',opacity:.86,interactive:false}).setLatLng([lat,lon]).setContent(namesNX.of(id)).addTo(labelsNX)}};
+    tiles?.once('tileerror',()=>{map.removeLayer(tiles);labelsOnFailure();map.on('zoomend',()=>{labelsNX.clearLayers();map.removeLayer(labelsNX);labelsOnFailure()})});
+    if(tiles)tiles.addTo(map);else labelsOnFailure();
+    const markers=L.layerGroup().addTo(map);
+    function params(){const p=new URLSearchParams();[['region','region'],['country','country'],['year','year'],['disorder','disorder_type'],['eventType','event_type'],['subEvent','sub_event_type']].forEach(([id,key])=>{if($(id).value)p.set(key,$(id).value)});return p}
+    function lockDownloads(){for(const id of ['csvLink','jsonLink']){$(id).removeAttribute('href');$(id).setAttribute('aria-disabled','true');}$('downloadNote').textContent='Downloads: select a country or period, then apply your filters. Full-coverage exports can exceed 250 MB; filtered file sizes vary.';}
+    function syncUrl(p){const url=new URL(location.href);const reading=url.searchParams.get('read');url.search='';if(reading==='de')url.searchParams.set('read',reading);p.forEach((v,k)=>url.searchParams.set(k,v));history.replaceState(null,'',url);lockDownloads();if(p.has('country')||p.has('year')){for(const [id,format] of [['csvLink','csv'],['jsonLink','json']]){$(id).href='/nexus/api/export.'+format+'?'+p;$(id).removeAttribute('aria-disabled');}$('downloadNote').textContent='Download selection: '+(p.get('country')||p.get('region')||'All countries')+' · '+(p.get('year')||'all available years')+'. Files use the applied filters. CSV is usually smaller than JSON; file size depends on the selection.';}}
+    async function getJson(url,signal){const r=await fetch(url,{signal});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||`Request failed (${r.status})`);return r.json()}
+    function delta(el,value,label){if(value===null||value===undefined){el.textContent='No comparable period';el.className='kpi-delta';return}el.textContent=`${value>0?'+':''}${value}% ${label}`;el.className='kpi-delta '+(value>0?'up':value<0?'down':'')}
+    function title(){const bits=[applied.get('country')||applied.get('region')||'Global',applied.get('year')||'Full coverage',applied.get('event_type')].filter(Boolean);$('selectionTitle').textContent=bits.join(' / ')}
+    const nxDE=document.documentElement.lang.startsWith('de'),nxText=(a,b)=>nxDE?a:b;
+    const nxMobile=matchMedia('(max-width:1000px), (max-height:600px)');
+    const nxFilter=document.querySelector('#app .filters'),nxSlot=document.createComment('filters'),nxBox=document.createElement('div');
+    nxFilter.before(nxSlot);nxFilter.id='nx-controls';nxBox.id='nx-bar';nxBox.innerHTML='<button type="button" aria-expanded="false" aria-controls="nx-controls" id="nx-filter">'+nxText('Filter','Filters')+' <span>＋</span></button><strong id="nx-summary" aria-live="polite"></strong>';
+    $('app').before(nxBox);
+    const nxToggle=$('nx-filter'),nxExpand=(v)=>{nxToggle.setAttribute('aria-expanded',String(v));nxToggle.querySelector('span').textContent=v?'−':'＋';nxFilter.hidden=nxMobile.matches&&!v};
+    function nxLayout(){
+     if(nxMobile.matches)nxBox.append(nxFilter);else nxSlot.after(nxFilter);
+     nxExpand(false);requestAnimationFrame(()=>map.invalidateSize({pan:false}));
+    }
+    nxToggle.onclick=()=>{nxExpand(nxFilter.hidden);if(!nxFilter.hidden)nxBox.scrollIntoView({block:'start'})};
+    nxBox.addEventListener('keydown',ev=>{if(ev.key==='Escape'){nxExpand(false);nxToggle.focus()}});
+    nxMobile.addEventListener('change',nxLayout);nxLayout();
+    const nxKey=document.querySelector('.map-key'),nxDots=document.createElement('div');
+    nxDots.className='nx-categories';nxKey.after(nxDots);
+    const nxName=v=>typeof local==='function'?local(v):v;
+    let nxFit=true;
+    const explorer=window.ORBITNexus?.({map,markers,labelsNX,L,legend:nxDots,t:nxText,esc,fmt,label:nxName});
+    function drawMap(){
+      markers.clearLayers();nxDots.replaceChildren();
+      const groups=new Map(),types=new Set(),bounds=[];
+      for(const row of mapRows){
+       if(row.lat==null||row.lon==null||!Number.isFinite(+row.lat)||!Number.isFinite(+row.lon)||Math.abs(+row.lat)>90||Math.abs(+row.lon)>180)continue;
+       const value=Number(row[mapMetric]);if(!Number.isFinite(value)||value<=0)continue;
+       const id=JSON.stringify([row.country,row.admin1,row.lat,row.lon]);
+       if(!groups.has(id))groups.set(id,{row,total:0,rows:[]});
+       const g=groups.get(id);g.total+=value;g.rows.push(row);types.add(row.event_type)
+      }
+      const points=Array.from(groups.values()).sort((a,b)=>b.total-a.total),max=points[0]?.total||1;
+      const size=mapMetric==='reported_events'?nxText('Ereignisse','Events'):nxText('Gemeldete Todesfälle','Reported fatalities');
+      const title=['country','region'].map(k=>applied.get(k)).find(Boolean);
+      const current=title?nxName(title):nxText('Weltweit','Global');
+      $('nx-summary').textContent=current+' · '+(applied.get('year')||nxText('alle Jahre','all years'))+' · '+fmt(points.length)+' '+nxText('Kartenpunkte','map points');
+      const single=({row,total,rows})=>{
+       rows.sort((a,b)=>b[mapMetric]-a[mapMetric]);
+       const color=colors[rows[0].event_type]||'#9aa7a0';
+       const marker=L.circleMarker([+row.lat,+row.lon],{radius:5+13*Math.sqrt(total/max),fillColor:color,color:'#e5f6ff',weight:1.35,fillOpacity:.98});
+       const name=row.admin1||nxName(row.country);
+       marker.bindTooltip(()=>esc(name)+' · '+fmt(total),{direction:'top',opacity:1});
+       marker.bindPopup(()=>'<div class="popup-title">'+esc(name)+'</div><b>'+esc(nxName(row.country))+' · '+esc(size)+' '+fmt(total)+'</b>'+rows.map(r=>'<div class="nx-record"><b>'+esc(nxName(r.event_type))+'</b><br>'+fmt(r.reported_events)+nxText(' Ereignisse · ',' events · ')+fmt(r.reported_fatalities)+nxText(' Todesfälle',' fatalities')+'<br>'+esc(r.first_week)+' – '+esc(r.last_week)+'</div>').join(''),{maxWidth:265,maxHeight:235});
+       marker.addTo(markers)
+      }
+      nxDots.innerHTML='<b>'+(!points.length?nxText('Keine Kartenpunkte für diese Auswahl.','No points for this selection.'):(mapMetric==='reported_events'?nxText('Farbe nach häufigster Ereignisart am Kartenpunkt','Colour by most frequent event type at this point'):nxText('Farbe nach Ereignisart mit den meisten gemeldeten Todesfällen','Colour by event type with the most reported fatalities')))+'</b>'+Array.from(types).sort().map(k=>'<span><i style="background:'+(colors[k]||'#9aa7a0')+'"></i>'+esc(nxName(k))+'</span>').join('');
+      for(const {row} of points)bounds.push([+row.lat,+row.lon]);
+      if(nxFit){
+       if(nxMobile.matches&&!nxFilter.hidden){nxExpand(false);nxToggle.focus({preventScroll:true});nxBox.scrollIntoView({block:'start'})}
+       map.invalidateSize({pan:false});
+       if(bounds.length&&title)map.fitBounds(!applied.get('country')&&title==='Europe'?[[34,-13],[70,43]]:bounds,{padding:[15,24],maxZoom:applied.get('country')?7:5,animate:false});
+       else if(!title)map.fitBounds([[-56,-166],[75,176]],{padding:[5,8],animate:false});
+       nxFit=false
+      }
+      if(explorer)explorer.group(points,mapMetric,size,single);else points.forEach(single);
+    }
+    function drawChart(){
+      explorer?.compare(series,chartMetric);
+      const node=$('chart');$('chartStart').textContent=series[0]?.week||'—';$('chartEnd').textContent=series.at(-1)?.week||'—';
+      const known=series.filter(d=>d[chartMetric]!==null&&d[chartMetric]!==undefined);
+      if(!known.length){node.innerHTML='<div class="empty">No source rows for this selection. This does not establish that no events occurred.</div>';$('weeklyValues').innerHTML='';return}
+      const w=390,h=112,p=12,max=Math.max(...known.map(d=>+d[chartMetric]),1),first=Date.parse(series[0].week),last=Date.parse(series.at(-1).week),span=Math.max(last-first,604800000);
+      let path='',joined=false,circles='';
+      for(const row of series){if(row[chartMetric]===null||row[chartMetric]===undefined){joined=false;continue}const x=p+(Date.parse(row.week)-first)*(w-2*p)/span,y=h-p-(+row[chartMetric])*(h-2*p)/max;path+=`${joined?'L':'M'}${x},${y} `;joined=true;circles+=`<circle cx="${x}" cy="${y}" r="2.5" fill="#55e6b1"><title>Week starting ${esc(row.week)}: ${fmt(row[chartMetric])}</title></circle>`}
+      node.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Weekly ${esc(chartMetric.replaceAll('_',' '))}; gaps mean no source row"><path d="${path}" fill="none" stroke="#55e6b1" stroke-width="1.6"/>${circles}<text x="${w-p}" y="12" text-anchor="end" fill="#b7c5bd" font-size="12">Max ${fmt(max)}</text><line x1="${p}" y1="${h-p}" x2="${w-p}" y2="${h-p}" stroke="#53665b"/></svg>`;
+      $('weeklyValues').innerHTML=series.map(r=>`<tr><td>${esc(r.week)}</td><td>${r.reported_events===null?'No source row':fmt(r.reported_events)}</td><td>${r.reported_fatalities===null?'—':fmt(r.reported_fatalities)}</td></tr>`).join('');
+    }
+    function drawLegend(){const total=typeRows.reduce((s,r)=>s+(+r.reported_events||0),0);$('legendTotal').textContent=fmt(total);$('legend').innerHTML=typeRows.length?typeRows.map(r=>`<div class="legend-row"><span class="dot" style="background:${colors[r.event_type]||'#9aa7a0'}"></span><span>${esc(r.event_type)}</span><strong>${fmt(r.reported_events)}</strong></div>`).join(''):'<div class="empty">No event types in selection.</div>'}
+    function drawRanking(rows){$('ranking').innerHTML=rows.length?rows.map((r,i)=>`<div class="rank"><span class="rank-no">${String(i+1).padStart(2,'0')}</span><div class="rank-name"><b>${esc(r.admin1||r.country)}</b><span>${esc(r.country)} · ${fmt(r.active_weeks)} active weeks</span></div><span class="rank-val">${fmt(r.reported_events)}</span></div>`).join(''):'<div class="empty">No areas in selection.</div>'}
+    async function load(){
+      const p=params(),id=++generation;controller?.abort();controller=new AbortController();lockDownloads();
+      $('analysisPanel').classList.add('loading');$('analysisPanel').setAttribute('aria-busy','true');$('errorBanner').classList.remove('show');
+      try{
+        const data=await getJson('/nexus/api/dashboard?'+p,controller.signal);if(id!==generation)return;
+        const summary=data.summary,c=summary.current;applied=new URLSearchParams(p);syncUrl(p);title();
+        $('eventsKpi').textContent=fmt(c.reported_events);$('fatalitiesKpi').textContent=fmt(c.reported_fatalities);$('areasKpi').textContent=fmt(c.admin1_areas);$('ratioKpi').textContent=c.fatalities_per_100_events??'—';
+        delta($('eventsDelta'),summary.previous?.event_change_percent,'vs matched weeks');delta($('fatalitiesDelta'),summary.previous?.fatality_change_percent,'vs matched weeks');
+        const period=summary.period;$('selectionSubtitle').textContent=period.start?`${summary.selected_weeks} weeks: ${period.start} – ${period.end}. `+(summary.previous?`Comparison week starts: ${summary.previous.period.start} – ${summary.previous.period.end}. Reporting coverage may differ.`:'No valid comparison window available.'):'No available source weeks in this period.';
+        mapRows=data.map.locations;series=data.timeseries.series;typeRows=data.types.event_types;nxFit=true;drawMap();drawChart();drawLegend();drawRanking(data.ranking.areas);
+      }catch(e){if(id!==generation||e.name==='AbortError')return;$('errorBanner').textContent='Could not apply these filters. The last successful selection remains displayed. '+e.message;$('errorBanner').classList.add('show')}
+      finally{if(id===generation){$('analysisPanel').classList.remove('loading');$('analysisPanel').setAttribute('aria-busy','false')}}
+    }
+    document.querySelectorAll('.filters select').forEach(el=>el.addEventListener('change',lockDownloads));
+    function fill(select,values,label=x=>x,value=x=>x){select.innerHTML=select.id==='country'?'<option value="">All countries</option>':select.options[0]?.outerHTML||'';values.forEach(item=>{const o=document.createElement('option');o.value=value(item);o.textContent=label(item);select.appendChild(o)})}
+    function countries(){if(!options)return;const region=$('region').value,current=$('country').value,rows=options.countries.filter(x=>!region||x.region===region);fill($('country'),rows,x=>x.country,x=>x.country);if(rows.some(x=>x.country===current))$('country').value=current}
+    function subevents(){if(!options)return;const type=$('eventType').value,current=$('subEvent').value,rows=options.sub_event_types.filter(x=>!type||x.event_type===type);fill($('subEvent'),rows,x=>x.sub_event_type,x=>x.sub_event_type);if(rows.some(x=>x.sub_event_type===current))$('subEvent').value=current}
+    async function init(){syncTop();try{const [opts,status]=await Promise.all([getJson('/nexus/api/options'),getJson('/nexus/api/status')]);options=opts;fill($('region'),opts.regions);fill($('year'),opts.years.slice().reverse(),y=>opts.years[0]===y?`${y} · partial`:opts.years.at(-1)===y?`${y} · partial`:y);fill($('disorder'),opts.disorder_types,x=>x.includes('Political violence;')?'Political violence + demonstrations (overlap)':x);fill($('eventType'),opts.event_types);const url=new URLSearchParams(location.search);$('region').value=url.get('region')??'Europe';countries();$('country').value=url.get('country')??'';$('year').value=url.get('year')??String(Math.max(...opts.years.map(Number)));$('disorder').value=url.get('disorder_type')??'';$('eventType').value=url.get('event_type')??'';subevents();$('subEvent').value=url.get('sub_event_type')??'';const age=(Date.now()-Date.parse(status.database_updated))/86400000,stale=age>10||status.update?.status==='failed';$('liveState').textContent=stale?'UPDATE NEEDS CHECK':'WEEKLY DATA';$('liveState').style.color=stale?'#f6c453':'#a3e635';$('coverageText').textContent=`Through ${status.last_week_end} · imported ${status.database_updated.slice(0,10)}`;$('coverageText').title='Weeks run Saturday to Friday. Updates are scheduled weekly; this is not a live event feed.';if(status.update?.status==='failed'){const reason=status.update.error==='new repeated aggregate keys require source review'?'The latest import was held because additional source rows conflict. The previous checked dataset remains available.':'The latest import failed validation. The previous checked dataset remains available.';$('coverageText').textContent+=' · '+reason;}const ev=await getJson('/nexus/api/evidence');$('qualityNote').textContent=`${ev.quality.repeated_aggregate_keys} conflicting source groups (${fmt(ev.quality.quarantined.rows)} rows) are excluded from all totals and downloads pending review. Original data retained. See Methods.`;$('resetBtn').disabled=false;$('applyBtn').disabled=false;await load()}catch(e){$('liveState').textContent='DATA ERROR';$('errorBanner').textContent=e.message;$('errorBanner').classList.add('show')}}
+    $('region').addEventListener('change',countries);$('eventType').addEventListener('change',subevents);$('applyBtn').addEventListener('click',load);$('resetBtn').addEventListener('click',()=>{['region','country','year','disorder','eventType','subEvent'].forEach(id=>$(id).value='');countries();subevents();load()});document.querySelectorAll('[data-mapmetric]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-mapmetric]').forEach(x=>x.classList.remove('active'));b.classList.add('active');mapMetric=b.dataset.mapmetric;drawMap()});document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-chart]').forEach(x=>x.classList.remove('active'));b.classList.add('active');chartMetric=b.dataset.chart;drawChart()});window.addEventListener('resize',syncTop);window.addEventListener('observatory:trust-ready',syncTop);init();
+  })();
+  </script>
+  <script src="/assets/observatory-trust.js"></script>
+<script src="/assets/dashboard-layout-v1.js"></script><link rel="stylesheet" href="/assets/interface-readability-v1.css?v=20260907-1">
+<p class="dataset-reuse-note"><a href="https://sebastienspiess.ch/data-licenses/2026-10-27/#nexus">Data licences and reuse conditions</a></p>
+<script defer data-view="nexus" src="/assets/nexus-timeline-4c345bf6c86b.js"></script>{% endif %}</body></html>

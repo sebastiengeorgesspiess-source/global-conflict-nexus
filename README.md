@@ -1,5 +1,11 @@
 # Global Conflict Nexus
 
+## Browser interface · 24 December 2026
+
+Group nearby areas at each zoom level and compare the last four reported weeks with the preceding four.
+
+See the [interface code and integration notes](interface/README.md) or [open the website](https://sebastienspiess.ch/nexus/). This source update is separate from the dated research releases below. It does not include a dataset or change the archived methodology.
+
 ## Which dates are being compared?
 
 In this source snapshot, a seven-day selection beginning on 1 March 2024 is compared with 23–29 February. A change from zero has no percentage denominator. The later live matched-week workflow is described separately in the changelog.
